@@ -289,6 +289,26 @@ table.t th{color:var(--muted);font-size:.85rem;text-transform:uppercase}
 .step.lock .expr{visibility:hidden}
 @media(max-width:560px){.tp-bar{height:48px}.tp-bar .c{font-size:.95rem}.tp-top span{font-size:.95rem}.tp-bot .br span{font-size:.85rem}}
 
+/* Barra que parte el alumno */
+.tp-bar.tap .c{cursor:pointer;flex-direction:column}
+.tp-bar.tap .c small{font-size:.7rem;opacity:.75}
+.tp-bar.tap .c small .fr{font-size:.85rem}
+.tp-bar .c.on small{color:#fff;opacity:1}
+.tpctl{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 4px;flex-wrap:wrap}
+.tpctl .tb{width:48px;height:48px;border-radius:50%;background:var(--violet);color:#fff;font-size:1.6rem;font-weight:900;box-shadow:0 4px 0 #4b2fc9}
+.tpctl .tb:active{transform:translateY(2px);box-shadow:0 2px 0 #4b2fc9}
+.tpctl b{font-size:1.15rem;min-width:90px;text-align:center}
+.tpctl .tpc{color:var(--muted);font-weight:700}
+.bari{color:var(--muted);font-weight:700;font-size:.95rem}
+
+/* Zona profe: claves */
+.t.claves td,.t.claves th{text-align:center;white-space:nowrap}
+.t.claves td:first-child,.t.claves th:first-child{text-align:left}
+.t.claves .code{font-size:1.05rem;letter-spacing:1px}
+.mkc label{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.mkc input{width:22px;height:22px;accent-color:#22c55e}
+.mkc small{font-size:.7rem;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -301,19 +321,25 @@ const ECO={"saluda": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAACVCAYA
 /* Enlace "rellenado previamente" del formulario de la profesora, con A,B,C,D,E,F,G,H,I en las casillas.
    Mientras esté vacío, la app guarda los resultados en el iPad y muestra el código al alumno. */
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeL_fVEEGgPgSP75GotBqRft4eaujgpooh1w9V7QqYSIpgVOg/viewform?usp=pp_url&entry.1065438111=A&entry.11078718=B&entry.1262091704=C&entry.998911727=D&entry.1543134358=E&entry.1825107944=F&entry.1777221955=G&entry.585498386=H&entry.858578542=I";
-/* Grupos: g = nombre, c = curso de contenidos (1 o 2) */
-const APP_CURSO = 1;   /* 1 = app de 1º (incluye los grupos Básico de 2º, que trabajan contenidos de 1º); 2 = app de 2º */
+/* Grupos: g = nombre, c = curso de contenidos (1 o 2), d = nivel de las combinadas: 3 alto, 2 medio-alto, 1 bajo */
+const APP_CURSO = 1;   /* 1 = app de 1º (grupos 1, 2 y 3); 2 = app de 2º */
 const GRUPOS_TODOS = [
-  {g:"1º ESO GRUPO 1", c:1}, {g:"1º ESO GRUPO 2", c:1}, {g:"1º ESO GRUPO 3", c:1},
-  {g:"2ºA", c:2}, {g:"2ºB", c:2}, {g:"2ºA Básico", c:1}, {g:"2ºB Básico", c:1}
+  {g:"1º ESO GRUPO 1", c:1, d:3}, {g:"1º ESO GRUPO 2", c:1, d:2}, {g:"1º ESO GRUPO 3", c:1, d:1},
+  {g:"2ºA", c:2}, {g:"2ºB", c:2}
 ];
 const GRUPOS = GRUPOS_TODOS.filter(g=>g.c===APP_CURSO);
-const PIN_PROFE = "1357";
-/* Modo prueba: clave que la profe dice en clase (una por curso) y si el alumno ve su nota al entregar */
-const CLAVES_PRUEBA = {1:"TARTA", 2:"VOLCAN"};
+const PIN_PROFE = "MATES2627";
+/* Modo prueba: una clave por prueba. La profe la dice en clase; el alumno la escribe y se abre SOLO esa prueba.
+   La lista está en la Zona profe. Para cambiar una clave: cambiarla aquí y volver a subir la app. */
+const CLAVES = {
+  1:{pf1:"DRAGON90", concepto:"KOALA12", recta:"TIGRE25", equiv:"PANDA31", compara:"LORO46", cantidad:"ZORRO53",
+     suma:"BUHO68", mult:"DELFIN72", comb1:"LINCE84", prob1:"PULPO97"},
+  2:{pf2:"COMETA90", recta:"VOLCAN15", equiv:"RIO22", compara:"GLACIAR38", cantidad:"DUNA41", suma:"ISLA57",
+     mult:"BOSQUE63", prob1:"CASCADA79", comb:"TRUENO81", dec:"NIEBLA26", pot:"RAYO34", raiz:"MONTE48", prob2:"OCEANO59"}
+};
 const PRUEBA_MUESTRA_NOTA = false;
 const SALT = "fl·2026·nv";
-const VERSION = "2.0";
+const VERSION = "2.5";
 
 /* ======================= UTILIDADES ======================= */
 const $ = (s, el=document) => el.querySelector(s);
@@ -444,11 +470,24 @@ function barHTML(parts,on,tap,off=0,cls="",widths){
 /* ---------- Dibujo de barras para problemas: se va completando con cada paso acertado ---------- */
 const TAPES={};let TPN=0;
 function tapeInner(o){
+  if(o.inter){let c="";for(let i=0;i<o.parts;i++)c+=`<div class="c ${o.on.includes(i)?"on":""}" data-i="${i}">${o.parts>1?`<small>${F(1,o.parts)}</small>`:""}</div>`;
+    return `${o.cap?`<div class="tp-cap">${o.cap}</div>`:""}<div class="tp-top"><span>${o.tot}</span></div><div class="tp-bar tap">${c}</div>
+    <div class="tpctl"><button class="tb" data-a="-" aria-label="Menos partes">−</button><b>${o.parts} ${o.parts===1?"parte":"partes"}</b><button class="tb" data-a="+" aria-label="Más partes">+</button><span class="tpc">Coloreadas: <b>${o.on.length}</b></span></div>`;}
   const parts=o.split?o.d:1,n=o.n||0;let c="";
   for(let i=0;i<parts;i++)c+=`<div class="c ${o.split&&i<n?"on":""} ${o.split&&o.restLab&&i>=n?"rs":""}">${o.split?(o.val!=null?o.val:"?"):""}</div>`;
   const bot=o.split&&(o.nLab||o.restLab)?`<div class="tp-bot">${n?`<div class="br" style="flex:${n}"><span>${o.nLab||""}</span></div>`:""}${o.d-n?`<div class="br ${o.restLab?"":"no"}" style="flex:${o.d-n}"><span>${o.restLab||""}</span></div>`:""}</div>`:"";
   return `${o.cap?`<div class="tp-cap">${o.cap}</div>`:""}<div class="tp-top"><span>${o.tot}</span></div><div class="tp-bar">${c}</div>${bot}`;
 }
+/* Barra que parte y colorea el alumno: activa solo mientras su paso está abierto */
+function tapeBind(st){st.addEventListener("click",e=>{const cx=RUN&&RUN.cx;if(!cx||cx.finished)return;const s=cx.it.steps&&cx.it.steps[cx.k];if(!s||!s.bar)return;
+  const tp=e.target.closest(".tape");if(!tp||tp.id!==s.bar)return;const o=TAPES[s.bar];
+  const b=e.target.closest(".tb");if(b){o.parts=Math.max(1,Math.min(12,o.parts+(b.dataset.a==="+"?1:-1)));o.on=[];tapeSet(s.bar,{});return;}
+  const c=e.target.closest(".tp-bar .c");if(c&&o.parts>1){const i=+c.dataset.i;o.on=o.on.includes(i)?o.on.filter(x=>x!==i):o.on.concat(i);tapeSet(s.bar,{});}});}
+function barCheck(s){const o=TAPES[s.bar];
+  if(o.parts===o.d&&o.on.length===o.n)return {ok:true,bad:[]};
+  if(o.parts===o.n&&o.n!==o.d)return {ok:false,bad:[],tag:"invierte",hint:"El número de abajo dice en cuántas partes divides; el de arriba, cuántas coloreas."};
+  if(o.parts!==o.d)return {ok:false,bad:[],tag:"concepto",hint:"¿En cuántas partes iguales hay que dividir? Mira el denominador."};
+  return {ok:false,bad:[],tag:"concepto",hint:s.barHint||"Las partes están bien. Revisa cuántas tienes que colorear."};}
 function tapeNew(o){const id="tp"+(++TPN);TAPES[id]=o;return id;}
 function tapeHTML(id){const o=TAPES[id];return `<div class="tape ${o.hide?"hide":""}" id="${id}">${tapeInner(o)}</div>`;}
 function tapeSet(id,p){const o=TAPES[id];if(!o)return;Object.assign(o,p);const el=document.getElementById(id);if(el){el.innerHTML=tapeInner(o);el.classList.toggle("hide",!!o.hide);el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}}
@@ -545,13 +584,13 @@ function markSlots(el,state,bad){
 const T={};
 const stepEl=k=>$(`.step[data-i="${k}"]`);
 T.pasos={pad:true,
-  mount(it,st,cx){cx.n=it.steps.length;
+  mount(it,st,cx){cx.n=it.steps.length;if(!st.dataset.tb){st.dataset.tb=1;tapeBind(st);}
     st.innerHTML=(it.pre||"")+`<div class="steps">${it.steps.map((s,i)=>`<div class="step lock" data-i="${i}"><div class="n">${i+1}</div><div class="body">${s.lab?`<div class="lab">${s.lab}</div>`:""}${s.ex}</div></div>`).join("")}</div>`;
     T.pasos.focus(it,cx);},
   focus(it,cx){const el=stepEl(cx.k);el.classList.remove("lock");Slots.bind(el);},
-  check(it,cx){const s=it.steps[cx.k];const r=evalChk(s.chk,stepEl(cx.k),s.diag);if(r&&!r.ok&&!r.hint)r.hint=s.hint;if(r&&!r.ok&&!r.tag)r.tag=s.tg||it.tg;return r;},
+  check(it,cx){const s=it.steps[cx.k];if(s.bar)return barCheck(s);const r=evalChk(s.chk,stepEl(cx.k),s.diag);if(r&&!r.ok&&!r.hint)r.hint=s.hint;if(r&&!r.ok&&!r.tag)r.tag=s.tg||it.tg;return r;},
   mark(it,cx,state,r){const el=stepEl(cx.k);markSlots(el,state,r&&r.bad);if(state==="good"){el.classList.add("done");const s=it.steps[cx.k];if(s.ok)s.ok();}},
-  reveal(it,cx){const el=stepEl(cx.k),s=it.steps[cx.k];fillSlots(s.chk,el);markSlots(el,"good");el.classList.add("rev");if(s.ok)s.ok();}
+  reveal(it,cx){const el=stepEl(cx.k),s=it.steps[cx.k];if(s.bar){const o=TAPES[s.bar];o.parts=o.d;o.on=[...Array(o.n).keys()];}fillSlots(s.chk,el);markSlots(el,"good");el.classList.add("rev");if(s.ok)s.ok();}
 };
 T.lee={pad:true,
   mount(it,st,cx){st.innerHTML=(it.pre||"")+shapeHTML(it,new Set(it.on),false)+`<div class="expr">${SF("n","d")}</div>`;Slots.bind(st);},
@@ -653,7 +692,7 @@ function startMission(mid,kind="practica"){
   let items=[];for(let tries=0;tries<5&&!items.length;tries++){try{items=m.gen(lv);}catch(e){console.error(e);}}
   RUN={m,lv,items,i:0,scores:[],tags:{},t0:Date.now(),streak:0,best:0,exam,kind};
   /* Problemas: nunca resueltos ni guiados (petición de Nieves). Solo la pregunta y casillas; la pista sale al fallar. */
-  if(!exam)RUN.items=items.map(it=>it.solo?it.solo():isProb(it)?soloItem(it):it);
+  if(!exam)RUN.items=items.map(it=>it.solo?it.solo():isProb(it)&&!it.own?soloItem(it):it);
   if(exam){RUN.items=items.map(examItem);RUN.blank=0;DB.pruebas=DB.pruebas||{};DB.pruebas[mid]={estado:"en curso",fecha:new Date().toISOString()};save();}
   showItem();
 }
@@ -741,6 +780,8 @@ const st=(lab,ex,chk,hint,diag,tg,ok)=>({lab,ex,chk,hint,diag,tg,ok});
 /* ---------- Problemas con dibujo de barras (paso a paso) ---------- */
 const PEM=e=>e?`<span class="pem">${e}</span>`:"";
 /* «n/d de N»: dibujar, valor de una parte, partes que coges y (opcional) lo que queda */
+/* Grupo 3 de 1º (d:1): alumnos con desfase o con las mates pendientes. Mismos temas, números más pequeños y pasos más cortos. */
+const facil=()=>typeof grupoInfo==="function"&&grupoInfo().d===1;
 function probParte(o){
   const U=o.u?" "+o.u:"",v=o.N/o.d,x=v*o.n,id=tapeNew({tot:`${o.N}${U}`,d:o.d,split:false,n:0});
   const steps=[
@@ -778,30 +819,45 @@ function probResto(o){
 /* Versiones «ahora tú»: solo las preguntas del problema y casillas. El alumno decide qué operaciones hacer.
    El dibujo empieza sin partir y se completa cuando acierta; la pista, solo al fallar. */
 const SOLO_Q="Ahora tú: piensa qué hay que hacer. Puedes usar papel.";
+/* Paso de la barra: el alumno la parte (− / +) y colorea las partes que pide el problema */
+const BARLAB=q=>`Parte la barra en trozos iguales (botones − y +) y colorea ${q}`;
+const barStep=(id,q,ok)=>Object.assign(st(BARLAB(q),`<div class="bari">Toca las partes para colorearlas. Cuando esté, pulsa Comprobar.</div>`,[],"",null,"concepto",ok),{bar:id});
 function probParteSolo(o){
-  const U=o.u?" "+o.u:"",v=o.N/o.d,x=v*o.n,id=tapeNew({tot:`${o.N}${U}`,d:o.d,split:false,n:0});
-  const steps=[st(`${o.qa}`,X(S("b"),U),[["n","b",x]],`Divide ${o.N} entre ${o.d} y multiplica por ${o.n}.`,w=>w.b===v?{tag:"solo-divide"}:w.b===o.N*o.n?{tag:"cantidad-reves"}:{tag:"cantidad"},null,()=>tapeSet(id,{split:true,val:v,n:o.n,nLab:`${x}${U}`}))];
-  if(o.qr)steps.push(st(`${o.qr}`,X(S("c"),U),[["n","c",o.N-x]],`Lo que no es ${o.qa.toLowerCase()}: resta al total.`,null,"problema",()=>tapeSet(id,{restLab:`${o.N-x}${U}`})));
+  const U=o.u?" "+o.u:"",v=o.N/o.d,x=v*o.n,id=tapeNew({inter:true,parts:1,on:[],d:o.d,n:o.n,tot:`${o.N}${U}`});
+  const steps=[barStep(id,`lo que corresponde a «${o.qa.toLowerCase()}»`,()=>tapeSet(id,{inter:false,split:true,n:o.n})),
+    st(`${o.qa}`,X(S("b"),U),[["n","b",x]],`Cada parte vale ${o.N} : ${o.d}. Tú has coloreado ${o.n}.`,w=>w.b===v?{tag:"solo-divide"}:w.b===o.N*o.n?{tag:"cantidad-reves"}:{tag:"cantidad"},null,()=>tapeSet(id,{val:v,nLab:`${x}${U}`}))];
+  if(o.qr)steps.push(st(`${o.qr}`,X(S("c"),U),[["n","c",o.N-x]],`Son las partes sin colorear.`,null,"problema",()=>tapeSet(id,{restLab:`${o.N-x}${U}`})));
   steps[steps.length-1].qlab=o.qr||o.qa;
-  return {type:"pasos",label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(id)}`,steps,exp:`${F(o.n,o.d)} de ${o.N} = ${o.N} : ${o.d} · ${o.n} = ${x}${U}.`};
+  return {type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(id)}`,steps,exp:`${F(o.n,o.d)} de ${o.N} = ${o.N} : ${o.d} · ${o.n} = ${x}${U}.`};
 }
 function probInvSolo(o){
-  const U=o.u?" "+o.u:"",q=o.V/o.n,T=q*o.d,id=tapeNew({tot:`¿?${U}`,d:o.d,split:false,n:0});
-  const steps=[st(`${o.qt}`,X(S("b"),U),[["n","b",T]],`Si ${o.n} partes son ${o.V}, 1 parte es ${o.V} : ${o.n}. El total son ${o.d} partes.`,w=>w.b===o.V*o.d/o.n?null:w.b===o.V*o.n/o.d?{tag:"cantidad-reves"}:{tag:"cantidad"},"cantidad",()=>tapeSet(id,{split:true,val:q,n:o.n,nLab:`${o.V}${U}`,tot:`${T}${U}`}))];
-  steps[0].qlab=o.qt;
-  return {type:"pasos",label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(id)}`,steps,exp:`Comprueba: ${F(o.n,o.d)} de ${T} = ${o.V}. ✔`};
+  const U=o.u?" "+o.u:"",q=o.V/o.n,T=q*o.d,id=tapeNew({inter:true,parts:1,on:[],d:o.d,n:o.n,tot:`¿?${U}`});
+  const steps=[barStep(id,`la parte que conoces (${F(o.n,o.d)})`,()=>tapeSet(id,{inter:false,split:true,n:o.n,nLab:`${o.V}${U}`})),
+    st(`${o.qt}`,X(S("b"),U),[["n","b",T]],`Si ${o.n} partes son ${o.V}, ¿cuánto es 1 parte? El total son ${o.d} partes.`,w=>w.b===o.V*o.n/o.d?{tag:"cantidad-reves"}:{tag:"cantidad"},null,()=>tapeSet(id,{val:q,tot:`${T}${U}`}))];
+  steps[1].qlab=o.qt;
+  return {type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(id)}`,steps,exp:`Comprueba: ${F(o.n,o.d)} de ${T} = ${o.V}. ✔`};
+}
+/* «3/5 juegan al baloncesto y los 12 restantes al fútbol»: colorean la parte conocida; el resto son V */
+function probInvResto(o){
+  const U=o.u?" "+o.u:"",q=o.V/(o.d-o.n),T=q*o.d,id=tapeNew({inter:true,parts:1,on:[],d:o.d,n:o.n,tot:`¿?${U}`});
+  const steps=[barStep(id,`la parte de «${o.ca}»`,()=>tapeSet(id,{inter:false,split:true,n:o.n,nLab:o.ca,restLab:`${o.cb}: ${o.V}${U}`})),
+    st(`${o.qt}`,X(S("b"),U),[["n","b",T]],`Las ${o.d-o.n} partes sin colorear son ${o.V}: 1 parte es ${o.V} : ${o.d-o.n}. El total son ${o.d} partes.`,w=>w.b===o.V*o.d/o.n?{tag:"resto",hint:`Los ${o.V} no son ${F(o.n,o.d)}: son las partes que quedan.`}:{tag:"cantidad"},null,()=>tapeSet(id,{val:q,tot:`${T}${U}`}))];
+  steps[1].qlab=o.qt;
+  return {type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(id)}`,steps,exp:`1 parte = ${o.V} : ${o.d-o.n} = ${q}. Total: ${q} · ${o.d} = ${T}${U}.`};
 }
 function probRestoSolo(o){
   const U=o.u?" "+o.u:"",[n1,d1]=o.f1,[n2,d2]=o.f2,v1=o.N/d1,x1=v1*n1,q1=o.N-x1,v2=q1/d2,x2=v2*n2,fin=q1-x2;
-  const A=tapeNew({cap:o.capA||"Total",tot:`${o.N}${U}`,d:d1,split:false,n:0}),B=tapeNew({cap:"Lo que queda",tot:`${q1}${U}`,d:d2,split:false,n:0,hide:true});
-  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const A=tapeNew({inter:true,parts:1,on:[],d:d1,n:n1,cap:o.capA||"Total",tot:`${o.N}${U}`}),B=tapeNew({inter:true,parts:1,on:[],d:d2,n:n2,cap:"Lo que queda",tot:`¿?`,hide:true});
   const steps=[
-    st(`Gasto en ${o.l1}`,X(S("a"),U),[["n","a",x1]],`${F(n1,d1)} de ${o.N}.`,null,"cantidad",()=>tapeSet(A,{split:true,val:v1,n:n1,nLab:`${o.l1} ${x1}${U}`,restLab:`queda ${q1}${U}`})),
-    st(`Gasto en ${o.l2}`,X(S("e"),U),[["n","e",x2]],`Es ${F(n2,d2)} de lo que quedaba, no del total.`,w=>w.e===o.N*n2/d2?{tag:"resto"}:{tag:"cantidad"},null,()=>tapeSet(B,{hide:false,split:true,val:v2,n:n2,nLab:`${o.l2} ${x2}${U}`})),
-    st(`${o.l3}`,X(S("h"),U),[["n","h",fin]],`Resta los dos gastos al total.`,null,"problema",()=>tapeSet(B,{hide:false,restLab:`queda ${fin}${U}`}))];
-  steps[2].qlab=o.l3;
-  return {type:"pasos",label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(A)}${tapeHTML(B)}`,steps};
+    barStep(A,`lo de ${o.l1}`,()=>tapeSet(A,{inter:false,split:true,n:n1})),
+    st(`Gasto en ${o.l1}`,X(S("a"),U),[["n","a",x1]],`${F(n1,d1)} de ${o.N}.`,null,"cantidad",()=>{tapeSet(A,{val:v1,nLab:`${o.l1} ${x1}${U}`,restLab:`queda ${q1}${U}`});tapeSet(B,{hide:false,tot:`${q1}${U}`});}),
+    barStep(B,`lo de ${o.l2} (¡sobre lo que queda!)`,()=>tapeSet(B,{inter:false,split:true,n:n2})),
+    st(`Gasto en ${o.l2}`,X(S("e"),U),[["n","e",x2]],`Es ${F(n2,d2)} de lo que quedaba (${q1}), no del total.`,w=>w.e===o.N*n2/d2?{tag:"resto"}:{tag:"cantidad"},null,()=>tapeSet(B,{val:v2,nLab:`${o.l2} ${x2}${U}`})),
+    st(`${o.l3}`,X(S("h"),U),[["n","h",fin]],`Resta los dos gastos al total.`,null,"problema",()=>tapeSet(B,{restLab:`queda ${fin}${U}`}))];
+  steps[4].qlab=o.l3;
+  return {type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM(o.em)}${o.txt}</div>${tapeHTML(A)}${tapeHTML(B)}`,steps};
 }
+
 /* hueco de resultado: entero si el denominador es 1 */
 function RS(f,kn="n",kd="d",mode="i"){f=simp(f);if(f[1]===1)return[S(kn),[["n",kn,f[0]]]];return[SF(kn,kd),[["f",kn,kd,f,mode]]];}
 function pf(dens,coprime=true){for(;;){const d=R.pick(dens),n=R.int(1,d-1);if(!coprime||gcd(n,d)===1)return[n,d];}}
@@ -848,7 +904,7 @@ function distinctOpts(opts){const seen=new Set();return opts.filter(o=>{if(seen.
 /* ---------- 1. Qué es una fracción ---------- */
 function genConcepto(lv){
   const it=[];
-  {const d=R.int(4,8),n=R.int(1,d-1);it.push({type:"pinta",shape:"bar",parts:d,t:[n,d],q:`Colorea ${F(n,d)} de la barra.`,exp:`El ${d} (denominador) dice en cuántas partes iguales se divide. El ${n} (numerador), cuántas coges.`});}
+  {const d=facil()?R.int(2,6):R.int(4,8),n=R.int(1,d-1);it.push({type:"pinta",shape:"bar",parts:d,t:[n,d],q:`Colorea ${F(n,d)} de la barra.`,exp:`El ${d} (denominador) dice en cuántas partes iguales se divide. El ${n} (numerador), cuántas coges.`});}
   {const d=R.pick([3,4,5,6,8]),n=R.int(1,d-1);it.push({type:"pinta",shape:"pie",parts:d,t:[n,d],q:`Colorea ${F(n,d)} de la pizza.`});}
   {const[r,c]=R.pick([[2,3],[2,4],[3,3],[3,4],[2,5]]),d=r*c,n=R.int(1,d-1),on=R.shuffle([...Array(d).keys()]).slice(0,n);
    it.push({type:"lee",shape:"grid",rows:r,cols:c,parts:d,on,t:[n,d],q:"¿Qué fracción de la tableta está coloreada?",exp:`Hay ${n} coloreadas de ${d} en total: ${F(n,d)}${gcd(n,d)>1?` (o ${fh([n,d])}, que es lo mismo)`:""}.`});}
@@ -871,14 +927,14 @@ function genConcepto(lv){
 /* ---------- 2. Recta numérica ---------- */
 function genRecta(lv){
   const it=[];
-  {const d=R.int(3,8),n=R.int(1,d-1);it.push({type:"recta",min:0,max:1,d,t:[n,d],q:`Coloca ${F(n,d)} en la recta.`,exp:`Entre 0 y 1 hay ${d} partes iguales. Cuentas ${n}.`});}
-  {const d=R.int(4,10),n=R.int(1,d-1);it.push({type:"recta",mode:"lee",min:0,max:1,d,t:[n,d],q:"¿Qué fracción marca el punto rosa?"});}
+  {const d=facil()?R.int(2,5):R.int(3,8),n=R.int(1,d-1);it.push({type:"recta",min:0,max:1,d,t:[n,d],q:`Coloca ${F(n,d)} en la recta.`,exp:`Entre 0 y 1 hay ${d} partes iguales. Cuentas ${n}.`});}
+  {const d=facil()?R.int(2,6):R.int(4,10),n=R.int(1,d-1);it.push({type:"recta",mode:"lee",min:0,max:1,d,t:[n,d],q:"¿Qué fracción marca el punto rosa?"});}
   {const d=R.pick([2,3,4,5]),n=d+R.int(1,d-1);it.push({type:"recta",min:0,max:2,d,t:[n,d],q:`Coloca ${F(n,d)} en la recta.`,exp:`${F(n,d)} = 1 y ${F(n-d,d)}: pasas el 1 y cuentas ${n-d} más.`});}
   {const d=R.pick([2,3,4,5,6]),w=R.int(1,lv>=2?3:2),r=R.int(1,d-1),n=w*d+r;
    it.push({type:"pasos",label:"Fracción impropia",q:`Escribe ${F(n,d)} como número mixto.`,steps:[st(`¿Cuántas veces cabe ${d} en ${n}? ¿Qué sobra?`,X(F(n,d),O("="),S("w"),O("+"),SN("r",d)),[["n","w",w],["n","r",r]],`${n} : ${d} = ${w} y sobra ${r}.`,null,"mixta")],exp:`${F(n,d)} = ${w} enteros y ${F(r,d)}.`});}
   {const d=R.pick([2,3,4,5]),max=lv>=2?3:2,n=R.int(d+1,max*d-1);if(n%d===0)return genRecta(lv);
    it.push({type:"recta",mode:"lee",min:0,max,d,t:[n,d],q:"¿Qué fracción marca el punto rosa? (puede ser mayor que 1)",exp:`Cada unidad tiene ${d} partes. Desde el 0 hay ${n} rayitas: ${F(n,d)}.`});}
-  {const d=R.pick([2,3,4,5,6]),w=R.int(1,3),r=R.int(1,d-1);
+  {const d=R.pick(facil()?[2,3,4]:[2,3,4,5,6]),w=R.int(1,facil()?2:3),r=R.int(1,d-1);
    it.push({type:"pasos",label:"Número mixto",q:`Escribe ${w} + ${F(r,d)} como una sola fracción.`,steps:[st(`Cada entero son ${F(d,d)}`,X(`${w}`,O("+"),F(r,d),O("="),SN("n",d)),[["n","n",w*d+r]],`${w} enteros son ${w} · ${d} = ${w*d} partes. Súmale ${r}.`,null,"mixta")]});}
   {const fs=R.shuffle([[1,2],[3,4],[2,3],[5,6],[4,5],[3,5]]).slice(0,3),d=R.pick([3,4,5,6]),big=[d+R.int(1,d-1),d];
    it.push({type:"elige",q:"¿Qué fracción es mayor que 1?",opts:[optF(big,true)].concat(fs.map(f=>optF(f,false,"concepto","Si el numerador es más pequeño que el denominador, la fracción es menor que 1."))),exp:`Es mayor que 1 porque el numerador es mayor que el denominador: ${F(big[0],big[1])} = 1 + ${F(big[0]-d,d)}.`});}
@@ -891,15 +947,15 @@ function genEquiv(lv){
   const it=[];
   {const[n,d]=R.pick([[1,2],[2,3],[3,4],[1,3],[1,4],[2,5],[3,5]]),k=R.pick(d>=4?[2,3]:[2,3,4]),P=d*k;
    it.push({type:"pinta",shape:"bar",parts:P,t:[n,d],pre:barHTML(d,new Set([...Array(n).keys()]),false),q:`Arriba está ${F(n,d)}. Colorea lo mismo en la barra de abajo, que tiene ${P} partes.`,exp:`${F(n,d)} = ${F(n*k,P)}. Las dos barras tienen coloreada la misma cantidad.`});}
-  {const[n,d]=pf([2,3,4,5,6,7]),k=R.int(2,lv>=2?9:6);
+  {const[n,d]=pf(facil()?[2,3,4,5]:[2,3,4,5,6,7]),k=R.int(2,lv>=2?9:facil()?4:6);
    it.push({type:"pasos",label:"Amplificar",q:"Completa la fracción equivalente.",steps:[st(`¿Por cuánto se ha multiplicado el ${d}?`,X(F(n,d),O("="),SN("x",d*k)),[["n","x",n*k]],`${d*k} : ${d} = ${k}. Multiplica ${n} por ${k}.`,v=>v.x===n+(d*k-d)?{tag:"suma-equiv",hint:"No se suma: hay que multiplicar arriba y abajo por el mismo número."}:{tag:"equiv"})]});}
-  {const[n,d]=pf([2,3,4,5,6,8]),k=R.int(2,lv>=2?9:5);
+  {const[n,d]=pf(facil()?[2,3,4,5]:[2,3,4,5,6,8]),k=R.int(2,lv>=2?9:facil()?4:5);
    it.push({type:"pasos",label:"Amplificar",q:"Completa la fracción equivalente.",steps:[st(`¿Por cuánto se ha multiplicado el ${n}?`,X(F(n,d),O("="),SD(n*k,"y")),[["n","y",d*k]],`${n*k} : ${n} = ${k}. Multiplica ${d} por ${k}.`,v=>v.y===d+(n*k-n)?{tag:"suma-equiv",hint:"No se suma: hay que multiplicar arriba y abajo por el mismo número."}:{tag:"equiv"})]});}
-  {const[n,d]=pf([3,4,5,7,8,9]),g=R.pick(lv>=2?[4,6,8,9,12]:[2,3,4,5,6]),N=n*g,D=d*g;
+  {const[n,d]=pf(facil()?[3,4,5]:[3,4,5,7,8,9]),g=R.pick(lv>=2?[4,6,8,9,12]:facil()?[2,3]:[2,3,4,5,6]),N=n*g,D=d*g;
    it.push({type:"pasos",label:"Simplificar",q:`Simplifica ${F(N,D)} hasta la fracción irreducible.`,steps:[
      st("Máximo común divisor",X(`m.c.d.(${N}, ${D})`,O("="),S("g")),[["n","g",g]],`Busca el mayor número que divide a ${N} y a ${D}.`,v=>N%v.g===0&&D%v.g===0?{tag:"mcd",hint:`${v.g} divide a los dos, pero hay uno mayor.`}:{tag:"mcd"}),
      st(`Divide arriba y abajo entre ${g}`,X(F(N,D),O("="),SF("n","d")),[["f","n","d",[n,d],"x"]],`${N} : ${g} y ${D} : ${g}.`,v=>(v.n===n&&v.d===D)||(v.n===N&&v.d===d)?{tag:"simplifica-uno",hint:"Hay que dividir los dos, numerador y denominador."}:{tag:"mcd"})]});}
-  {const[n,d]=pf([2,3,4,5,7]),g=R.pick([2,3,4,6]),N=n*g,D=d*g;
+  {const[n,d]=pf(facil()?[2,3,4,5]:[2,3,4,5,7]),g=R.pick(facil()?[2,3]:[2,3,4,6]),N=n*g,D=d*g;
    it.push({type:"pasos",label:"Simplificar",q:"Simplifica hasta la fracción irreducible.",steps:[st("Fracción irreducible",X(F(N,D),O("="),SF("n","d")),[["f","n","d",[n,d],"i"]],`Busca un divisor común de ${N} y ${D}. Puedes simplificar varias veces.`,null,"mcd")]});}
   {const[n,d]=pf([3,4,5]),ks=R.shuffle([2,3,4,5]).slice(0,3),k=R.int(1,3);
    it.push({type:"elige",q:`¿Cuál <u>NO</u> es equivalente a ${F(n,d)}?`,opts:ks.map(x=>optF([n*x,d*x],false,"equiv",`Esa sí es equivalente: es ${F(n,d)} multiplicada arriba y abajo por ${x}.`)).concat([optF([n+k,d+k],true)]),exp:`${F(n+k,d+k)} no es equivalente: se ha sumado ${k} arriba y abajo, y sumar no conserva la fracción.`});}
@@ -916,11 +972,11 @@ function genEquiv(lv){
 /* ---------- 4. Comparar y ordenar ---------- */
 function genCompara(lv){
   const it=[];
-  {const d=R.int(5,12);let a=R.int(1,d-1),b=R.int(1,d-1);while(b===a)b=R.int(1,d-1);
+  {const d=facil()?R.int(3,8):R.int(5,12);let a=R.int(1,d-1),b=R.int(1,d-1);while(b===a)b=R.int(1,d-1);
    it.push({type:"compara",q:"Compara las fracciones.",a:{h:F(a,d),v:a/d},b:{h:F(b,d),v:b/d},visu:[[F(a,d),[a,d]],[F(b,d),[b,d]]],hint:"Tienen el mismo denominador: los trozos son iguales. Compara cuántos hay.",tg:"compara",exp:"Mismo denominador → es mayor la de mayor numerador."});}
-  {const n=R.int(1,4);let a=R.int(n+1,10),b=R.int(n+1,10);while(b===a)b=R.int(n+1,10);
+  {const n=R.int(1,facil()?2:4);let a=R.int(n+1,facil()?8:10),b=R.int(n+1,facil()?8:10);while(b===a)b=R.int(n+1,facil()?8:10);
    it.push({type:"compara",q:"Compara las fracciones.",a:{h:F(n,a),v:n/a},b:{h:F(n,b),v:n/b},visu:[[F(n,a),[n,a]],[F(n,b),[n,b]]],tg:"compara-num",hint:"¡Ojo! Mismo numerador: cuantas más partes, más pequeño es cada trozo.",exp:"Mismo numerador → es mayor la de denominador más pequeño (trozos más grandes)."});}
-  {let A,B;do{A=pf([3,4,5,6,8]);B=pf([3,4,5,6,8]);}while(A[1]===B[1]||feq(A,B)||A[0]===B[0]);
+  {let A,B;do{A=pf(facil()?[2,3,4]:[3,4,5,6,8]);B=pf(facil()?[4,6,8]:[3,4,5,6,8]);}while(A[1]===B[1]||feq(A,B)||A[0]===B[0]||(facil()&&B[1]%A[1]!==0));
    const m=lcm(A[1],B[1]);
    it.push({type:"pasos",label:"Denominador común",q:`Para comparar ${F(A[0],A[1])} y ${F(B[0],B[1])}, pásalas a denominador ${m}.`,steps:[st(`Denominador común ${m}`,X(F(A[0],A[1]),O("="),SN("x",m),`<span style="width:30px"></span>`,F(B[0],B[1]),O("="),SN("y",m)),[["n","x",A[0]*m/A[1]],["n","y",B[0]*m/B[1]]],`${m} : ${A[1]} = ${m/A[1]} → multiplica ${A[0]} por ${m/A[1]}.`,v=>(v.x===A[0]||v.y===B[0])?{tag:"no-amplifica"}:{tag:"equiv"})]});
    it.push({type:"compara",q:"Y ahora, ¿cuál es mayor?",a:{h:F(A[0],A[1]),v:fval(A)},b:{h:F(B[0],B[1]),v:fval(B)},visu:[[F(A[0],A[1]),A],[F(B[0],B[1]),B]],tg:"compara",hint:`Con denominador ${m}: ${F(A[0]*m/A[1],m)} y ${F(B[0]*m/B[1],m)}.`});}
@@ -939,13 +995,13 @@ function genCantidad(lv){
   const it=[];
   {const d=R.pick([3,4,5,6]),n=R.int(2,d-1)||1,N=d*R.int(2,4),[em,nm]=R.pick([["🍓","fresas"],["🎈","globos"],["🍬","caramelos"],["🐟","peces"]]);
    it.push({type:"cantidad",N,t:[n,d],em,grouped:true,q:`Toca ${F(n,d)} de los ${N} objetos (${nm}).`,exp:`${N} : ${d} = ${N/d} en cada grupo. ${n} grupos: ${N*n/d}.`});}
-  {const[n,d]=pf([3,4,5,6,8]),N=d*R.int(3,lv>=2?15:9);
+  {const[n,d]=pf(facil()?[2,3,4,5]:[3,4,5,6,8]),N=d*R.int(facil()?2:3,lv>=2?15:facil()?5:9);
    it.push({type:"pasos",label:"Fracción de un número",q:`Calcula ${F(n,d)} de ${N}.`,steps:[
      st("Divide entre el denominador",X(`${N}`,O(":"),`${d}`,O("="),S("a")),[["n","a",N/d]],`Repartes ${N} en ${d} partes iguales.`,v=>v.a===N*n?{tag:"cantidad-reves",hint:"Primero se divide entre el denominador."}:{tag:"cantidad"}),
      st("Multiplica por el numerador",X(`${N/d}`,O("·"),`${n}`,O("="),S("b")),[["n","b",N*n/d]],`Coges ${n} de esas partes.`,null,"cantidad")],exp:`${F(n,d)} de ${N} = ${N} : ${d} · ${n} = ${N*n/d}.`});}
   {const d=R.pick([4,5,6]),n=R.int(1,d-1),N=d*R.int(3,4);
    it.push({type:"cantidad",N,t:[n,d],em:R.pick(["🦆","🌸","🚗","⭐"]),grouped:false,q:`Ahora sin cajas: toca ${F(n,d)} de los ${N}.`,exp:`${N} : ${d} = ${N/d}; ${N/d} · ${n} = ${N*n/d}.`});}
-  {const[n,d]=R.pick([[3,4],[2,3],[4,5],[5,6],[3,5]]),N=d*R.int(5,8);
+  {const[n,d]=R.pick([[3,4],[2,3],[4,5],[5,6],[3,5]]),N=d*(facil()?R.int(2,5):R.int(5,8));
    it.push(probParte({em:"🚌",txt:`En un instituto hay ${N} alumnos de 1º. Los ${F(n,d)} van en autobús. ¿Cuántos van en autobús? ¿Cuántos no?`,N,n,d,u:"alumnos",qa:"Van en autobús",qr:"No van en autobús"}));}
   {const[n,d]=pf([3,4,5,6]),N=60;
    it.push(probParte({em:"⏰",txt:`¿Cuántos minutos son ${F(n,d)} de hora?`,N,n,d,u:"min",qa:"Minutos"}));}
@@ -965,15 +1021,15 @@ function genCantidad(lv){
 /* ---------- 6. Sumar y restar ---------- */
 function genSuma(lv){
   const it=[];
-  {const d=R.int(5,12);let a=R.int(1,d-2),c=R.int(1,d-1-a);
+  {const d=facil()?R.int(3,8):R.int(5,12);let a=R.int(1,d-2),c=R.int(1,d-1-a);
    it.push({type:"pasos",q:`Calcula ${F(a,d)} + ${F(c,d)}.`,pre:miniBars([[F(a,d),[a,d]],[F(c,d),[c,d]]]),steps:sumSteps([a,d],[c,d],"+")});}
-  {const d=R.int(5,12),a=R.int(3,d-1),c=R.int(1,a-1);
+  {const d=facil()?R.int(4,8):R.int(5,12),a=R.int(3,d-1),c=R.int(1,a-1);
    it.push({type:"pasos",q:`Calcula ${F(a,d)} − ${F(c,d)}.`,steps:sumSteps([a,d],[c,d],"−")});}
   {const[b,k]=R.pick([[2,2],[2,3],[3,2],[4,2],[2,4],[3,3],[5,2]]),d=b*k,A=pf([b]),c=R.int(1,d-1);
    it.push({type:"pasos",q:`Calcula ${F(A[0],b)} + ${F(c,d)}.`,steps:sumSteps(A,[c,d],"+")});}
-  {const[b,d]=R.pick([[2,3],[3,4],[2,5],[3,5],[4,5],[3,7]]),A=pf([b]),B=pf([d]);
+  {const[b,d]=R.pick(facil()?[[2,3],[2,5],[3,4]]:[[2,3],[3,4],[2,5],[3,5],[4,5],[3,7]]),A=pf([b]),B=pf([d]);
    it.push({type:"pasos",q:`Calcula ${F(A[0],b)} + ${F(B[0],d)}.`,steps:sumSteps(A,B,"+")});}
-  {let A,B;do{const[b,d]=R.pick([[4,6],[6,8],[6,9],[4,10],[8,12],[6,10],[9,12]]);A=pf([b]);B=pf([d]);if(R.chance(.5))[A,B]=[B,A];}while(fval(A)<=fval(B));
+  {let A,B;do{const[b,d]=R.pick(facil()?[[2,4],[3,6],[4,8],[2,6],[5,10]]:[[4,6],[6,8],[6,9],[4,10],[8,12],[6,10],[9,12]]);A=pf([b]);B=pf([d]);if(R.chance(.5))[A,B]=[B,A];}while(fval(A)<=fval(B));
    it.push({type:"pasos",q:`Calcula ${F(A[0],A[1])} − ${F(B[0],B[1])}.`,steps:sumSteps(A,B,"−")});}
   {const nm=R.pick(NOMBRES),[A,B]=R.pick([[[1,2],[1,3]],[[1,4],[2,3]],[[2,5],[1,2]],[[1,3],[1,4]],[[3,4],[1,5]]]);
    it.push({type:"elige",det:true,label:"Detective del error",q:`${nm} ha hecho esta suma. ¿Qué error ha cometido?`,pre:`<div class="detective"><div class="who">Lo que ha escrito ${nm}:</div>${F(A[0],A[1])} + ${F(B[0],B[1])} = ${F(A[0]+B[0],A[1]+B[1])}</div>`,one:true,opts:[
@@ -981,7 +1037,7 @@ function genSuma(lv){
      {h:"Se ha equivocado al sumar los numeradores.",ok:false,tag:"suma-den"},
      {h:"Está bien: se suma arriba con arriba y abajo con abajo.",ok:false,tag:"suma-den",hint:"Piensa: ½ + ½ daría 2/4 = ½. ¿Tiene sentido?"},
      {h:"Le falta simplificar.",ok:false,tag:"suma-den"}],exp:`Lo correcto: ${F(A[0],A[1])} + ${F(B[0],B[1])} = ${fh(fadd(A,B))}. Antes hay que buscar denominador común.`});}
-  {const k=R.int(1,3),[a,b]=pf([3,4,5,6]);
+  {const k=facil()?1:R.int(1,3),[a,b]=pf([3,4,5,6]);
    it.push({type:"pasos",q:`Calcula ${k} − ${F(a,b)}.`,steps:[
      st(`Escribe ${k} como fracción con denominador ${b}`,X(`${k}`,O("="),SN("x",b)),[["n","x",k*b]],`${k} = ${F(k,1)} = ${F(k+"·"+b,b)}.`,null,"entero-frac"),
      st("Resta",X(F(k*b,b),O("−"),F(a,b),O("="),SF("r","q")),[["f","r","q",[k*b-a,b],"e"]],`Deja el ${b} abajo y resta los numeradores.`,v=>v.q===2*b||v.q===0?{tag:"suma-den"}:{tag:"operar"})].concat(simpSteps([k*b-a,b]))});}
@@ -1003,7 +1059,7 @@ function genMult(lv){
    it.push({type:"pasos",q:`Calcula ${F(A[0],A[1])} · ${F(B[0],B[1])}.`,steps:mulSteps(A,B),exp:"Para multiplicar NO hace falta denominador común."});}
   {let A,B;do{A=pf([3,4,5,6,8]);B=pf([3,4,5,6,9]);}while(gcd(A[0]*B[0],A[1]*B[1])===1);
    it.push({type:"pasos",q:`Calcula ${F(A[0],A[1])} · ${F(B[0],B[1])}.`,steps:mulSteps(A,B)});}
-  {const k=R.int(2,6),A=pf([3,5,7,9]);
+  {const k=R.int(2,facil()?4:6),A=pf(facil()?[3,5,7]:[3,5,7,9]);
    it.push({type:"pasos",q:`Calcula ${k} · ${F(A[0],A[1])}.`,steps:[(()=>{const[h,ch]=RS([k*A[0],A[1]],"n","d","e");return st("El entero multiplica al numerador",X(`${k}`,O("·"),F(A[0],A[1]),O("="),h),ch,`${k} = ${F(k,1)}: ${k} · ${A[0]} arriba y 1 · ${A[1]} abajo.`,v=>v.d===k*A[1]?{tag:"mult-den",hint:"El entero solo multiplica al numerador (es como si tuviera un 1 abajo)."}:{tag:"mult"});})()].concat(simpSteps([k*A[0],A[1]]))});}
   {let A,B;do{A=pf([2,3,4,5,7]);B=pf([3,4,5,7]);}while(feq(A,B));
    it.push({type:"pasos",q:`Calcula ${F(A[0],A[1])} : ${F(B[0],B[1])}.`,steps:divSteps(A,B)});}
@@ -1023,6 +1079,7 @@ function genMult(lv){
 }
 /* ---------- 8. Problemas (1º) ---------- */
 function genProblemas1(lv){
+  if(facil())return genProblemas1F(lv);
   const nm=R.pick(NOMBRES),it=[];
   {const[n,d]=R.pick([[3,8],[2,5],[3,4],[5,6],[2,3]]),N=d*R.int(3,5);
    it.push(probParte({em:"👓",txt:`En una clase de ${N} alumnos, ${F(n,d)} llevan gafas. ¿Cuántos alumnos llevan gafas?`,N,n,d,u:"alumnos",qa:"Llevan gafas"}));}
@@ -1056,7 +1113,29 @@ function genProblemas1(lv){
    it.push({type:"elige",label:"Problema",q:`${nm} ha leído ${F(A[0],A[1])} de un libro y ${nm2} ha leído ${F(B[0],B[1])} del mismo libro. ¿Quién ha leído más?`,keep:true,opts:[{h:nm,ok:gana===nm,tag:"compara",hint:"Pásalas a denominador común."},{h:nm2,ok:gana===nm2,tag:"compara",hint:"Pásalas a denominador común."},{h:"Han leído lo mismo",ok:false,tag:"compara"}],exp:`Con denominador ${lcm(A[1],B[1])}: ${F(A[0]*lcm(A[1],B[1])/A[1],lcm(A[1],B[1]))} y ${F(B[0]*lcm(A[1],B[1])/B[1],lcm(A[1],B[1]))}.`});}
   {const A=R.pick([[3,4],[2,3],[1,2],[3,5]]),k=R.pick([2,3]),r=fdiv(A,[k,1]);const[h,ch]=RS(r,"n","d","i");
    it.push({type:"pasos",label:"Problema",q:"Resuelve.",pre:`<div class="prob">Una receta para ${k*2} personas lleva ${F(A[0],A[1])} kg de harina. ¿Cuánta harina hace falta para ${2} personas?</div>`,steps:[st(`Divide entre ${k}`,X(F(A[0],A[1]),O(":"),`${k}`,O("="),h,` kg`),ch,`Dividir entre ${k} es multiplicar por ${F(1,k)}: ${A[0]} arriba y ${A[1]} · ${k} abajo.`,null,"no-invierte")]});}
+  it.push(...genProblemas1b(lv));
   return R.shuffle(it).slice(0,8);
+}
+/* Problemas de un solo paso para el Grupo 3 (números pequeños, una pregunta) */
+function genProblemas1F(lv){
+  const nm=R.pick(NOMBRES),it=[];
+  {const[n,d]=R.pick([[1,2],[1,3],[1,4],[3,4],[2,3]]),N=d*R.int(3,6);
+   it.push(probParte({em:"👓",txt:`En una clase de ${N} alumnos, ${F(n,d)} llevan gafas. ¿Cuántos alumnos llevan gafas?`,N,n,d,u:"alumnos",qa:"Llevan gafas"}));}
+  {const[n,d]=pf([2,3,4,5]),N=d*R.int(2,6);
+   it.push(probParte({em:"🛢️",txt:`Un depósito de ${N} litros está lleno hasta ${n===1?"":"los "}${F(n,d)}. ¿Cuántos litros tiene?`,N,n,d,u:"L",qa:"Litros que tiene"}));}
+  {const[n,d]=pf([2,3,4]),km=d*R.int(2,5);
+   it.push(probParte({em:"🥾",txt:`Una excursión tiene ${km} km. Por la mañana se hacen ${F(n,d)} del camino. ¿Cuántos km se hacen por la mañana?`,N:km,n,d,u:"km",qa:"Km de la mañana"}));}
+  {const[n,d]=R.pick([[1,2],[1,4],[1,5],[1,10]]),N=d*R.int(2,8);
+   it.push(probParte({em:"👟",txt:`Unas zapatillas cuestan ${N} €. En las rebajas te descuentan ${F(n,d)} del precio. ¿Cuántos euros te descuentan?`,N,n,d,u:"€",qa:"Descuento"}));}
+  {const d=R.int(4,8),a=R.int(1,d-2),b=R.int(1,d-1-a),s=[a+b,d];const[h,ch]=RS(s,"n","d","e");
+   it.push({type:"pasos",label:"Problema",q:"Resuelve.",pre:`<div class="prob">${nm} se come ${F(a,d)} de una tarta y su hermano ${F(b,d)}. ¿Qué fracción de la tarta se han comido entre los dos?</div>`,steps:[st("Fracción que se han comido",X(F(a,d),O("+"),F(b,d),O("="),h),ch,`Las dos tienen denominador ${d}: suma los de arriba y deja el ${d}.`,v=>v.d===2*d?{tag:"suma-den"}:{tag:"operar"})]});}
+  {const k=R.int(2,4),A=R.pick([[1,2],[1,4],[3,4],[1,3]]),r=fmul([k,1],A);const[h,ch]=RS(r,"n","d","e");
+   it.push({type:"pasos",label:"Problema",q:"Resuelve.",pre:`<div class="prob">Un bizcocho lleva ${F(A[0],A[1])} kg de harina. ¿Cuánta harina hace falta para ${k} bizcochos?</div>`,steps:[st("Multiplica",X(`${k}`,O("·"),F(A[0],A[1]),O("="),h,` kg`),ch,`${k} · ${A[0]} arriba y ${A[1]} abajo.`,v=>v.d===k*A[1]?{tag:"mult-den"}:{tag:"mult"})]});}
+  {const[A,B]=R.pick([[[1,2],[1,4]],[[3,4],[1,4]],[[1,2],[1,8]],[[1,1],[1,4]],[[1,1],[1,2]]]),r=fdiv(A,B);
+   it.push({type:"pasos",label:"Problema",q:"Resuelve.",pre:`<div class="prob">Una botella tiene ${A[1]===1?"1 litro":F(A[0],A[1])+" de litro"} de zumo. ¿Cuántos vasos de ${F(B[0],B[1])} de litro se pueden llenar?</div>`,steps:[st("¿Cuántas veces cabe? Divide",X(A[1]===1?"1":F(A[0],A[1]),O(":"),F(B[0],B[1]),O("="),S("a"),` vasos`),[["n","a",r[0]/r[1]]],`¿Cuántas veces cabe ${F(B[0],B[1])} en ${A[1]===1?"1":F(A[0],A[1])}? Puedes dibujarlo.`,null,"no-invierte")]});}
+  {const[A,B]=R.pick([[[1,2],[3,8]],[[3,4],[5,8]],[[2,3],[5,6]],[[1,3],[1,6]],[[1,2],[3,4]],[[1,4],[3,8]]]);const nm2=R.pick(NOMBRES.filter(x=>x!==nm));const[X1,X2]=R.chance(.5)?[A,B]:[B,A];const gana=fval(X1)>fval(X2)?nm:nm2,m=lcm(X1[1],X2[1]);
+   it.push({type:"elige",label:"Problema",q:`${nm} ha leído ${F(X1[0],X1[1])} de un libro y ${nm2} ha leído ${F(X2[0],X2[1])} del mismo libro. ¿Quién ha leído más?`,keep:true,opts:[{h:nm,ok:gana===nm,tag:"compara",hint:`Pásalas a denominador ${m}.`},{h:nm2,ok:gana===nm2,tag:"compara",hint:`Pásalas a denominador ${m}.`},{h:"Han leído lo mismo",ok:false,tag:"compara"}],exp:`Con denominador ${m}: ${F(X1[0]*m/X1[1],m)} y ${F(X2[0]*m/X2[1],m)}.`});}
+  return R.shuffle(it);
 }
 /* ---------- 9. Operaciones combinadas (2º) ---------- */
 function genCombinadas(lv){
@@ -1248,6 +1327,7 @@ const MISSIONS=[
   {id:"cantidad",title:"Fracción de una cantidad",em:"🍬",col:"#ffe0ef",desc:"Divide y multiplica",c:[1,2],gen:genCantidad},
   {id:"suma",title:"Sumar y restar",em:"➕",col:"#dcf8ea",desc:"Denominador común paso a paso",c:[1,2],gen:genSuma},
   {id:"mult",title:"Multiplicar y dividir",em:"✖️",col:"#e2ecff",desc:"Arriba por arriba… y la inversa",c:[1,2],gen:genMult},
+  {id:"comb1",title:"Operaciones combinadas (1º)",em:"🧮",col:"#e6f7ff",desc:"Jerarquía, paréntesis, corchetes y potencias",c:[1],gen:genComb1},
   {id:"prob1",title:"Problemas",em:"🧩",col:"#f5e6ff",desc:"Fracciones en la vida real",c:[1,2],gen:genProblemas1},
   {id:"comb",title:"Operaciones combinadas",em:"🧮",col:"#e6f7ff",desc:"Jerarquía de operaciones",c:[2],gen:genCombinadas},
   {id:"dec",title:"Fracciones y decimales",em:"🔢",col:"#fff0db",desc:"Exactos y periódicos",c:[2],gen:genDecimal},
@@ -1261,7 +1341,7 @@ function mixGen(ids,N){return lv=>{
   const pools=R.shuffle(ids).map(id=>{const m=MISSIONS.find(x=>x.id===id);let its=[];for(let t=0;t<4&&!its.length;t++){try{its=m.gen(lv);}catch(e){}}return R.shuffle(its.map(it=>Object.assign(it,{src:m.em+" "+m.title})));});
   const out=[];let k=0;while(out.length<N&&pools.some(p=>p.length)){const p=pools[k%pools.length];if(p.length)out.push(p.pop());k++;}
   return R.shuffle(out);};}
-const T1=["concepto","recta","equiv","compara","cantidad","suma","mult","prob1"],T2=["recta","equiv","compara","cantidad","suma","mult","prob1","comb","dec","pot","raiz","prob2"];
+const T1=["concepto","recta","equiv","compara","cantidad","suma","mult","comb1","prob1"],T2=["recta","equiv","compara","cantidad","suma","mult","prob1","comb","dec","pot","raiz","prob2"];
 const MIXES=[
   {id:"mixr1",kind:"practica",c:[1],title:"Mezcla rápida",em:"🔀",col:"#ffe1d6",desc:"10 retos al azar de todos los temas",ids:T1,n:10},
   {id:"mixr2",kind:"practica",c:[2],title:"Mezcla rápida",em:"🔀",col:"#ffe1d6",desc:"10 retos al azar de todos los temas",ids:T2,n:10},
@@ -1272,14 +1352,142 @@ const MIXES=[
   {id:"t2b",kind:"tarea",c:[2],title:"Tarea 2: combinadas y decimales",em:"🧮",col:"#e6f7ff",desc:"Jerarquía de operaciones y fracción ↔ decimal",ids:["comb","dec"],n:10},
   {id:"t2c",kind:"tarea",c:[2],title:"Tarea 3: potencias y raíces",em:"⚡",col:"#fffbd1",desc:"Exponentes, reglas y raíces de fracciones",ids:["pot","raiz"],n:10},
   {id:"t2d",kind:"tarea",c:[2],title:"Tarea 4: repaso de todo 2º",em:"🌈",col:"#f5e6ff",desc:"Un poco de cada tema, con problemas",ids:T2,n:12},
+  {id:"tc1",kind:"tarea",c:[1],title:"Tarea: operaciones combinadas",em:"🧮",col:"#e6f7ff",desc:"De menos a más · 8 o 10 retos",ids:["comb1"],n:10},
   {id:"tp1",kind:"tarea",c:[1],title:"Tarea: problemas de 1º",em:"🧩",col:"#fff1c7",desc:"Problemas de fracciones de la vida real",ids:["prob1"],n:8},
   {id:"tp2",kind:"tarea",c:[2],title:"Tarea: problemas de 2º",em:"🧩",col:"#fff1c7",desc:"Problemas de 1º y de 2º",ids:["prob1","prob2"],n:10},
   {id:"pf1",kind:"prueba",c:[1],title:"Prueba final de 1º",em:"🏁",col:"#fff1c7",desc:"Mezcla de todos los temas",ids:T1,n:12},
   {id:"pf2",kind:"prueba",c:[2],title:"Prueba final de 2º",em:"🏁",col:"#fff1c7",desc:"Mezcla de todos los temas",ids:T2,n:12}
 ];
 MIXES.forEach(x=>x.gen=mixGen(x.ids,x.n));
+MIXES.find(x=>x.id==="tc1").gen=lv=>genComb1(lv);   /* conserva la progresión de dificultad */
 const ALLM=()=>MISSIONS.concat(MIXES);
 const mixesFor=kind=>MIXES.filter(x=>x.kind===kind&&x.c.includes(nivel()));
+
+/* ======================= v2.4: combinadas de 1º, barra que parte el alumno, problemas nuevos ======================= */
+/* Dificultad por grupo: d:2 = grupos que trabajan las combinadas difíciles */
+const dificil=()=>(grupoInfo().d||1)>=2;
+
+/* ---------- Motor de expresiones con fracciones ---------- */
+const L=v=>({v:simp(v)});
+const OP=(o,a,b,p=0)=>({o,a,b,p});
+const PW=(a,e,p=0)=>({o:"^",a,e,p});
+const SYM={"+":"+","-":"−","*":"·","/":":"};
+function evN(n){
+  if(n.v)return n.v;
+  const a=evN(n.a);if(!a)return null;
+  if(n.o==="^"){let r=[1,1];for(let i=0;i<n.e;i++)r=fmul(r,a);return r;}
+  const b=evN(n.b);if(!b)return null;
+  if(n.o==="/"&&b[0]===0)return null;
+  return n.o==="+"?fadd(a,b):n.o==="-"?fsub(a,b):n.o==="*"?fmul(a,b):fdiv(a,b);
+}
+function wrapP(s,p){return p===2?`<span class="parw"><span class="par">[</span>${s}<span class="par">]</span></span>`:p===1?PAR(s):s;}
+function rendN(n){
+  if(n.v)return FA(n.v);
+  if(n.o==="^"){
+    const base=n.a.v&&n.a.v[1]===1?`${neg(n.a.v[0])}`:null;
+    const s=base!=null?`<span class="pwr">${base}<span class="pw">${n.e}</span></span>`:n.a.v?P(FA(n.a.v),n.e):`<span class="pwr">${rendN(n.a)}<span class="pw">${n.e}</span></span>`;
+    return wrapP(s,n.p);}
+  return wrapP(rendN(n.a)+O(SYM[n.o])+rendN(n.b),n.p);
+}
+/* Operaciones en orden de jerarquía (de dentro afuera, izquierda a derecha) */
+function opsN(n,out=[]){if(n.v)return out;opsN(n.a,out);if(n.b)opsN(n.b,out);out.push(n);return out;}
+/* Todo lo intermedio positivo y con números manejables */
+function okN(n,maxD=60,maxN=150){
+  for(const o of opsN(n)){const r=evN(o);if(!r||r[0]<0||r[1]>maxD||Math.abs(r[0])>maxN)return false;}
+  const f=evN(n);return f&&f[0]>0&&f[1]<=40;
+}
+const NOMBRE_OP={"+":"la suma","-":"la resta","*":"la multiplicación","/":"la división","^":"la potencia"};
+const PISTA_OP=(o,a,b)=>o==="*"?"Arriba por arriba y abajo por abajo.":o==="/"?`Multiplica por la inversa de la segunda: ${b[1]===1?F(1,b[0]):FA([b[1],b[0]])}.`:o==="^"?"Eleva el numerador y el denominador.":`Denominador común: ${lcm(a[1],b[1])}.`;
+const TAG_OP={"+":"operar","-":"operar","*":"mult","/":"no-invierte","^":"pot-multiplica"};
+/* Ejercicio de combinadas: guiado (cada operación en su orden) o solo resultado (grupos de nivel difícil) */
+function combItem(n,guiado){
+  const ops=opsN(n),fin=evN(n),q=`Calcula: ${X(rendN(n))}`;
+  const orden=ops.map(o=>NOMBRE_OP[o.o]).join(", después ");
+  if(!guiado||ops.length>5){
+    const[h,ch]=RS(fin,"r","s","i");
+    return {type:"pasos",label:"Combinadas",q,steps:[st("Resultado (simplifícalo)",X(O("="),h),ch,`Orden: ${orden}. Hazlo en papel paso a paso.`,null,"jerarquia")],exp:`Orden de las operaciones: ${orden}.`};}
+  const steps=ops.map((o,i)=>{const a=evN(o.a),b=o.b?evN(o.b):null,r=evN(o),last=i===ops.length-1;
+    const[h,ch]=RS(r,"p"+i,"q"+i,last?"i":"e");
+    const ex=o.o==="^"?X(a[1]===1?`<span class="pwr">${neg(a[0])}<span class="pw">${o.e}</span></span>`:P(FA(a),o.e),O("="),h):X(FA(a),O(SYM[o.o]),FA(b),O("="),h);
+    const lab=(i===0?"Primero, ":last?"Por último, ":"Después, ")+NOMBRE_OP[o.o]+(o.p&&o.o!=="^"?" del "+(o.p===2?"corchete":"paréntesis"):"")+(last?" (simplifica)":"");
+    return st(lab,ex,ch,PISTA_OP(o.o,a,b),o.o==="+"||o.o==="-"?(v=>v["q"+i]===a[1]+b[1]?{tag:"suma-den"}:{tag:"operar"}):null,TAG_OP[o.o]);});
+  return {type:"pasos",label:"Combinadas",q,steps,exp:`Orden: ${orden}.`};
+}
+const fr1=(dens=[2,3,4,5,6,8,10])=>pf(dens);
+/* Plantillas al estilo del libro, por niveles de dificultad:
+   N1 a ± b·c · N2 cuatro números · N3 paréntesis · N4 potencias · N5 corchetes */
+const CN=[
+ [()=>OP(R.pick(["+","-"]),L(fr1()),OP("*",L(fr1()),L(fr1()))),
+  ()=>OP(R.pick(["+","-"]),OP("*",L(fr1()),L(fr1())),L(fr1())),
+  ()=>OP(R.pick(["+","-"]),L(fr1()),OP("/",L(fr1()),L(fr1()))),
+  ()=>OP(R.pick(["+","-"]),OP("/",L(fr1()),L(fr1())),L(fr1()))],
+ [()=>OP("+",OP("-",L(fr1()),OP(R.pick(["*","/"]),L(fr1()),L(fr1()))),L(fr1())),
+  ()=>OP("+",OP(R.pick(["*","/"]),OP(R.pick(["*","/"]),L(fr1()),L(fr1())),L(fr1())),L(fr1())),
+  ()=>OP("-",OP("/",L(fr1()),L(fr1())),OP("*",L(fr1()),L(fr1()))),
+  ()=>OP("-",OP("-",L([R.int(2,6),1]),OP("/",L(fr1()),L(fr1()))),L(fr1()))],
+ [()=>OP("-",L(fr1()),OP("*",L(fr1()),OP("-",L(fr1()),L(fr1()),1))),
+  ()=>OP("+",L([R.int(1,5),1]),OP("/",L(fr1()),OP("+",L(fr1()),L([R.int(1,3),1]),1))),
+  ()=>OP("-",L(fr1()),OP("/",L(fr1()),OP("*",L(fr1()),L(fr1()),1))),
+  ()=>OP("-",L(fr1()),OP("/",OP("+",L(fr1()),L(fr1()),1),L(fr1()))),
+  ()=>OP("/",OP("+",OP("-",L(fr1()),L(fr1())),L(fr1()),1),L(fr1())),
+  ()=>OP("-",L(fr1()),OP("+",L(fr1()),OP("/",L(fr1()),L(fr1())),1))],
+ [()=>OP("-",PW(L(fr1([2,3,4,5])),2),PW(L(fr1([2,3,4,5])),2)),
+  ()=>PW(OP("-",L(fr1([2,4,8])),OP("/",L(fr1([2,4,8])),L([R.int(2,3),1])),1),2),
+  ()=>{const a=fr1([2,3,4,5]);return OP("+",PW(L(a),2),PW(L(a),2));},
+  ()=>OP("+",PW(OP("-",L([R.int(2,4),1]),L(fr1([2,3,4])),1),R.pick([2,3])),PW(L([R.int(2,3),1]),2)),
+  ()=>OP("/",PW(OP("*",L(fr1([2,3,4])),L(fr1([2,3,4])),1),R.pick([2,3])),L(fr1([2,4,8]))),
+  ()=>OP("-",PW(OP("+",L([1,1]),L(fr1([2,3])),1),2),PW(OP("-",L([1,1]),L(fr1([2,3])),1),2))],
+ [()=>OP("+",L(fr1()),OP("*",L(fr1()),OP("-",L(fr1()),OP("/",L(fr1()),L(fr1())),1))),
+  ()=>OP("-",L(fr1()),OP("-",OP("*",OP("/",L(fr1()),L(fr1())),L(fr1())),OP("-",L([R.int(1,3),1]),L(fr1()),1),2)),
+  ()=>OP("-",OP("-",L(fr1()),L(fr1())),OP("-",L([R.int(3,6),1]),OP("/",OP("*",L(fr1()),L([R.int(2,6)*2,1])),L(fr1())),1)),
+  ()=>OP("-",L([R.int(1,3),1]),OP("/",L(fr1()),PW(OP("-",L(fr1()),OP("*",OP("-",L(fr1()),L(fr1()),1),L(fr1())),2),2)))]
+];
+function combDe(nivel){const ts=R.shuffle(CN[nivel]),big=nivel>=3;
+  for(let r=0;r<3;r++)for(const t of ts)for(let k=0;k<300;k++){const c=t();if(okN(c,big?100:60,big?300:150))return c;}
+  return null;}
+/* Grupo 3 (bajo): las fáciles del libro (N1 y N2). Grupo 2 (medio-alto): de menos a más hasta las complicadas.
+   Grupo 1 (alto): empieza un escalón más arriba y hace más de las complicadas del libro (N5).
+   Los dos primeros ejercicios van paso a paso; el resto, solo el resultado (lo piensan ellos). */
+function genComb1(lv){
+  const d=grupoInfo().d||1;
+  const plan=d>=3?[1,1,2,2,3,3,4,4,4,4]:d===2?[0,0,1,1,2,2,3,3,4,4]:[0,0,0,0,1,1,1,1],it=[];
+  plan.forEach((nv,i)=>{const n=combDe(nv);if(n)it.push(Object.assign(combItem(n,i<2),{nv}));});
+  return it;   /* sin barajar: la dificultad va subiendo */
+}
+
+/* ---------- Problemas nuevos de 1º (redacción propia, números al azar): sin operaciones escritas ---------- */
+function genProblemas1b(lv){
+  const nm=R.pick(NOMBRES),it=[];
+  /* Parte y resto conocido: «3/5 juegan al baloncesto y los 12 restantes al fútbol» */
+  {const[a,b,qt,u]=R.pick([["juegan al baloncesto","al fútbol","Alumnos de la clase","alumnos"],["son novelas","son cómics","Libros de la estantería","libros"],["van andando al cole","van en autobús","Alumnos del grupo","alumnos"]]);
+   const[n,d]=R.pick([[3,5],[2,3],[3,4],[5,8],[4,7],[2,5]]),q=R.int(2,6),V=(d-n)*q;
+   it.push(probInvResto({em:"🏀",txt:`En una clase, ${F(n,d)} de los alumnos ${a} y los ${V} restantes ${b}. ¿Cuántos alumnos hay?`.replace("de los alumnos",u==="libros"?"de los libros de una estantería":"de los alumnos").replace("En una clase, ",u==="libros"?"":"En una clase, ").replace("¿Cuántos alumnos hay?",u==="libros"?"¿Cuántos libros hay?":"¿Cuántos alumnos hay?"),n,d,V,u,qt,ca:a.replace(/^(juegan|son|van) /,""),cb:b.replace(/^(al|son|van) /,"")}));}
+  /* Pueblo: fracciones de habitantes y el resto */
+  {const FS=R.pick([[[2,3],[1,9],[1,9]],[[1,2],[1,4],[1,8]],[[1,3],[1,4],[1,6]],[[2,5],[1,4],[1,5]]]),s=FS.reduce((x,y)=>fadd(x,y),[0,1]),rest=fsub([1,1],s);
+   const H=lcm(lcm(FS[0][1],FS[1][1]),FS[2][1])*R.pick([50,100,200]);const[hr,cr]=RS(rest,"a","b","i");
+   it.push({type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM("🏘️")}Un pueblo tiene ${H} habitantes. ${F(FS[0][0],FS[0][1])} viven en el centro, ${F(FS[1][0],FS[1][1])} en el barrio norte, ${F(FS[2][0],FS[2][1])} en el barrio sur y el resto en las casas del campo.</div>`+miniBars(FS.map(f=>[F(f[0],f[1]),f])),steps:[
+     st("¿Qué fracción del pueblo vive en el campo?",X(h0(hr)),cr,`Suma las tres fracciones y réstalo de 1 = el pueblo entero.`,v=>null,"entero-frac"),
+     st("¿Cuántas personas viven en el centro?",X(S("c"),` habitantes`),[["n","c",H*FS[0][0]/FS[0][1]]],`${F(FS[0][0],FS[0][1])} de ${H}: divide entre ${FS[0][1]} y multiplica por ${FS[0][0]}.`,w=>w.c===H/FS[0][1]?{tag:"solo-divide"}:{tag:"cantidad"}),
+     st("¿Cuántas viven en el campo?",X(S("e"),` habitantes`),[["n","e",H*rest[0]/rest[1]]],`${FA(rest)} de ${H}.`,null,"cantidad")]});}
+  /* Horas del día */
+  {const A=R.pick([[8,2,6],[9,3,6],[8,3,4],[10,2,6],[8,4,6]]),acts=["durmiendo","comiendo","en el instituto"],fs=A.map(h=>simp([h,24])),rest=simp([24-A[0]-A[1]-A[2],24]);
+   it.push({type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM("⏰")}${nm} pasa ${A[0]} horas al día durmiendo, ${A[1]} horas comiendo y ${A[2]} horas en el instituto. ¿Qué fracción del día dedica a cada cosa? ¿Qué fracción le queda libre? (Simplifica)</div>`,steps:
+     fs.map((f,i)=>{const[h,c]=RS(f,"n"+i,"d"+i,"i");return st(`Fracción del día ${acts[i]}`,X(h0(h)),c,`El día tiene 24 horas: ${F(A[i],24)} y simplifica.`,v=>v["d"+i]===A[i]?{tag:"invierte"}:null,"concepto");}).concat([(()=>{const[h,c]=RS(rest,"u","v","i");return st("Fracción del día que le queda libre",X(h0(h)),c,`Horas libres: 24 − ${A[0]} − ${A[1]} − ${A[2]} = ${24-A[0]-A[1]-A[2]}. Ponlo sobre 24.`,null,"entero-frac");})()])});}
+  /* Lotería */
+  {const h=R.pick([2,4,5]),P=R.pick([100,200]),Pr=10*h*R.pick([10,20,50,100]);
+   it.push({type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM("🎟️")}Un billete de lotería cuesta ${P} € y se vende en décimos: cada décimo es ${F(1,10)} del billete. ${nm} compra un décimo y lo comparte a partes iguales con ${h-1} amigos (en total son ${h}).</div>`,steps:[
+     st("¿Qué fracción del billete tiene cada uno?",X(SF("a","b")),[["f","a","b",[1,10*h],"i"]],`Es ${F(1,h)} de ${F(1,10)}: multiplica las fracciones.`,v=>v.b===10+h?{tag:"mult"}:{tag:"mult"}),
+     st(`Si al billete le tocan ${Pr} €, ¿cuánto gana cada uno?`,X(S("c"),` €`),[["n","c",Pr/(10*h)]],`${F(1,10*h)} de ${Pr}.`,null,"cantidad")]});}
+  /* Herencia */
+  {const FS=R.pick([[[1,2],[1,3],[1,9]],[[1,2],[1,4],[1,8]],[[1,3],[1,4],[1,6]]]),s=FS.reduce((x,y)=>fadd(x,y),[0,1]),rest=fsub([1,1],s),X0=FS[2][0]*R.pick([300,600,900,1200,1800]),T=X0*FS[2][1];
+   const[hr,cr]=RS(rest,"a","b","i");
+   it.push({type:"pasos",own:true,label:"Problema",q:SOLO_Q,pre:`<div class="prob">${PEM("💰")}Una persona reparte su dinero entre sus tres hijos: al mayor le da ${F(FS[0][0],FS[0][1])}, al mediano ${F(FS[1][0],FS[1][1])} y al pequeño ${F(FS[2][0],FS[2][1])}. El pequeño recibe ${X0} €.</div>`,steps:[
+     st("¿Qué fracción del dinero queda sin repartir?",X(h0(hr)),cr,"Suma las tres fracciones y réstalo de 1.",null,"entero-frac"),
+     st("¿Cuánto dinero había en total?",X(S("t"),` €`),[["n","t",T]],`${X0} € son ${F(FS[2][0],FS[2][1])}: el total son ${FS[2][1]} veces más.`,null,"cantidad"),
+     st("¿Cuánto recibe el mayor?",X(S("m"),` €`),[["n","m",T*FS[0][0]/FS[0][1]]],`${F(FS[0][0],FS[0][1])} de ${T}.`,null,"cantidad")]});}
+  return it;
+}
+const h0=h=>h;
 
 /* ======================= PANTALLAS ======================= */
 const grupoInfo=()=>GRUPOS.find(g=>DB.user&&g.g===DB.user.grupo)||{c:APP_CURSO};
@@ -1338,7 +1546,7 @@ function showMap(){
   <p class="center" style="color:#fff;opacity:.75;font-weight:700;margin-top:26px">${APPNAME} ${APP_CURSO}º · v${VERSION} · funciona sin internet</p>`;
   $$(".tabs button").forEach(b=>b.onclick=()=>{DB.tab=b.dataset.t;save();showMap();});
   $$(".mis").forEach(b=>b.onclick=()=>startMission(b.dataset.m,tab));
-  if(tab==="prueba"){$("#app .card img.eco").style.cssText="height:90px;margin:0 auto 6px";const go=()=>{if($("#key").value.trim()&&normKey($("#key").value)===normKey(CLAVES_PRUEBA[nivel()]||""))showExamList();else{toast("Clave incorrecta");$("#key").value="";}};
+  if(tab==="prueba"){$("#app .card img.eco").style.cssText="height:90px;margin:0 auto 6px";const go=()=>abrirPrueba($("#key").value);
     $("#kok").onclick=go;$("#key").onkeydown=e=>{if(e.key==="Enter")go();};}
   $("#tLab").onclick=showLab;$("#tProg").onclick=showProgress;$("#tOut").onclick=showLogin;$("#tProfe").onclick=showProfe;
 }
@@ -1401,9 +1609,17 @@ function showExamKey(){
   <div class="field" style="max-width:300px;margin:12px auto"><input id="key" autocomplete="off" autocapitalize="characters" style="text-align:center;letter-spacing:4px;text-transform:uppercase"></div>
   <button class="btn" id="ok">Entrar</button></div>`;
   $("#app img.eco").style.cssText="height:90px;margin:0 auto 6px";
-  $("#back").onclick=showMap;const go=()=>{if(normKey($("#key").value)===normKey(CLAVES_PRUEBA[nivel()]||"")&&$("#key").value.trim())showExamList();else{toast("Clave incorrecta");$("#key").value="";}};
+  $("#back").onclick=showMap;const go=()=>abrirPrueba($("#key").value);
   $("#ok").onclick=go;$("#key").onkeydown=e=>{if(e.key==="Enter")go();};$("#key").focus();
 }
+/* La clave abre SOLO su prueba */
+function pruebaDeClave(k){const c=CLAVES[nivel()]||{},n=normKey(k);if(!n)return null;const id=Object.keys(c).find(i=>normKey(c[i])===n);return id?ALLM().find(m=>m.id===id):null;}
+function abrirPrueba(k){const m=pruebaDeClave(k),inp=$("#key");
+  if(!m){toast("Clave incorrecta");if(inp)inp.value="";return;}
+  const e=(DB.pruebas||{})[m.id];
+  if(e){toast(e.estado==="entregada"?"Ya has hecho esta prueba":"Esta prueba quedó empezada: avisa a tu profe");if(inp)inp.value="";return;}
+  $("#app").innerHTML=`<div class="card pop center"><div style="font-size:3rem">${m.em}</div><h2>Prueba: ${m.title}</h2><p class="big" style="font-size:1.15rem">Una sola respuesta por pregunta. Sin pistas.<br>Si sales antes de acabar, la prueba se entrega tal cual.</p><div class="actions"><button class="btn ghost" id="no">Volver</button><button class="btn gold" id="yes">Empezar la prueba</button></div></div>`;
+  $("#no").onclick=showMap;$("#yes").onclick=()=>startMission(m.id,"prueba");}
 function showExamList(){
   const vm=visibleMissions(),ms=mixesFor("prueba").concat(vm.filter(m=>!m.c.includes(1)||nivel()===1),vm.filter(m=>m.c.includes(1)&&nivel()===2)),P=DB.pruebas||{};
   $("#app").innerHTML=`
@@ -1459,9 +1675,19 @@ function showProgress(){
 function showProfe(){
   $("#app").innerHTML=`
   <div class="rbar"><button class="x" id="back">←</button><div class="t">👩‍🏫 Zona profe</div></div>
-  <div class="card pop center"><h3>Introduce el PIN</h3><div class="field" style="max-width:240px;margin:12px auto"><input id="pin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;letter-spacing:6px"></div><button class="btn" id="ok">Entrar</button></div>`;
-  $("#back").onclick=showMap;const go=()=>{if($("#pin").value===PIN_PROFE)showProfeIn();else{toast("PIN incorrecto");$("#pin").value="";}};
+  <div class="card pop center"><h3>Introduce el PIN</h3><div class="field" style="max-width:240px;margin:12px auto"><input id="pin" type="password" autocomplete="off" autocapitalize="characters" maxlength="16" style="text-align:center;letter-spacing:4px"></div><button class="btn" id="ok">Entrar</button></div>`;
+  $("#back").onclick=showMap;const go=()=>{if(normKey($("#pin").value)===normKey(PIN_PROFE))showProfeIn();else{toast("PIN incorrecto");$("#pin").value="";}};
   $("#ok").onclick=go;$("#pin").onkeydown=e=>{if(e.key==="Enter")go();};$("#pin").focus();
+}
+/* Claves de las pruebas y casillas «hecha» por grupo (se guardan en ESTE dispositivo, aparte de los datos del alumno) */
+const MK_KEY="fraclab:profe:c"+APP_CURSO;
+const marcas=()=>{try{return JSON.parse(localStorage.getItem(MK_KEY))||{};}catch(e){return {};}};
+const guardaMarcas=M=>{try{localStorage.setItem(MK_KEY,JSON.stringify(M));}catch(e){}};
+function tablaClaves(){
+  const c=CLAVES[APP_CURSO]||{},M=marcas(),gs=GRUPOS.map(g=>g.g);
+  const filas=Object.keys(c).map(id=>{const m=ALLM().find(x=>x.id===id);return `<tr><td>${m?m.em+" "+m.title:id}</td><td><span class="code">${c[id]}</span></td>${gs.map(g=>{const k=id+"|"+g,v=M[k];return `<td class="mkc"><label><input type="checkbox" data-mk="${esc(k)}" ${v?"checked":""}>${v?`<small>${v}</small>`:""}</label></td>`;}).join("")}</tr>`;}).join("");
+  return `<div class="errs"><b>🔑 Claves de las pruebas</b> <span class="muted">· cada clave abre solo su prueba. Marca la casilla del grupo cuando la haya hecho (se guarda en este dispositivo).</span>
+  <div style="overflow-x:auto;margin-top:8px"><table class="t claves"><tr><th>Prueba</th><th>Clave</th>${gs.map(g=>`<th>${g.replace("º ESO GRUPO ","º G").replace(" Básico"," B")}</th>`).join("")}</tr>${filas}</table></div></div>`;
 }
 const COLS=["Fecha","Nombre","Grupo","Misión","Nota","Aciertos","Errores frecuentes","Minutos","Intento","Código","Enviado"];
 const rowOf=h=>[new Date(h.fecha).toLocaleString("es-ES"),h.nombre,h.grupo,h.mision,notaTxt(h.nota),h.aciertos,h.errores,h.min,h.intento,h.code,h.sent?"Sí":"No"];
@@ -1472,7 +1698,7 @@ function showProfeIn(){
     <p><b>Envío al formulario:</b> ${FORM_URL?"✅ activado":"⚠️ sin configurar (falta pegar el enlace del formulario en la app)"}</p>
     <p class="muted">Los resultados de todos los alumnos llegan a tu hoja de Google a través del formulario. Desde la hoja: <b>Archivo → Descargar → Microsoft Excel</b>. Aquí abajo solo ves lo que se ha hecho en <b>este</b> dispositivo.</p>
     <div class="actions" style="justify-content:flex-start"><button class="btn sm" id="copy">📋 Copiar tabla (pegar en Excel)</button><button class="btn sm green" id="csv">⬇️ Descargar CSV</button><button class="btn sm ghost" id="del">🗑️ Borrar datos de este iPad</button></div>
-    <p><b>Modo prueba:</b> clave 1º <span class="code">${CLAVES_PRUEBA[1]}</span> · clave 2º <span class="code">${CLAVES_PRUEBA[2]}</span></p>
+    ${tablaClaves()}
     ${Object.keys(DB.pruebas||{}).length?`<div class="errs"><b>Pruebas hechas en este iPad</b> (pulsa para permitir repetirla):<div class="actions" style="justify-content:flex-start">${Object.entries(DB.pruebas).map(([k,v])=>{const m=ALLM().find(x=>x.id===k);return `<button class="btn sm ghost" data-un="${k}">${m?m.em+" "+m.title:k} · ${v.estado}</button>`;}).join("")}</div></div>`:""}
     <div style="overflow-x:auto;margin-top:14px"><table class="t"><tr>${COLS.map(c=>`<th>${c}</th>`).join("")}</tr>
     ${DB.hist.slice().reverse().map(h=>`<tr>${rowOf(h).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${COLS.length}" class="muted">Sin resultados en este dispositivo.</td></tr>`}</table></div>
@@ -1482,6 +1708,7 @@ function showProfeIn(){
   $("#copy").onclick=()=>{const t=tsv();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copiado. Pégalo en Excel."),()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado. Pégalo en Excel.");}catch(e){}ta.remove();});};
   $("#csv").onclick=()=>{const csv="﻿"+[COLS].concat(DB.hist.map(rowOf)).map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="FracciLab_resultados.csv";document.body.appendChild(a);a.click();a.remove();};
+  $$("[data-mk]").forEach(b=>b.onchange=()=>{const M=marcas(),k=b.dataset.mk;if(b.checked)M[k]=new Date().toLocaleDateString("es-ES");else M[k]=null;guardaMarcas(M);showProfeIn();});
   $$("[data-un]").forEach(b=>b.onclick=()=>{delete DB.pruebas[b.dataset.un];save();toast("Ya puede repetirla");showProfeIn();});
   const d=$("#del");d.onclick=()=>{if(d.dataset.c){DB={user:null,prog:{},hist:[]};save();toast("Datos borrados");showLogin();}else{d.dataset.c=1;d.textContent="⚠️ Pulsa otra vez para borrar";}};
 }
