@@ -332,14 +332,15 @@ const PIN_PROFE = "MATES2627";
 /* Modo prueba: una clave por prueba. La profe la dice en clase; el alumno la escribe y se abre SOLO esa prueba.
    La lista está en la Zona profe. Para cambiar una clave: cambiarla aquí y volver a subir la app. */
 const CLAVES = {
-  1:{pf1:"DRAGON90", concepto:"KOALA12", recta:"TIGRE25", equiv:"PANDA31", compara:"LORO46", cantidad:"ZORRO53",
+  1:{pm1:"DRAGON90", pm2:"GATO17", pm3:"LEON28", pm4:"CEBRA44", pm5:"BALLENA65",
+     concepto:"KOALA12", recta:"TIGRE25", equiv:"PANDA31", compara:"LORO46", cantidad:"ZORRO53",
      suma:"BUHO68", mult:"DELFIN72", comb1:"LINCE84", prob1:"PULPO97"},
   2:{pf2:"COMETA90", recta:"VOLCAN15", equiv:"RIO22", compara:"GLACIAR38", cantidad:"DUNA41", suma:"ISLA57",
      mult:"BOSQUE63", prob1:"CASCADA79", comb:"TRUENO81", dec:"NIEBLA26", pot:"RAYO34", raiz:"MONTE48", prob2:"OCEANO59"}
 };
 const PRUEBA_MUESTRA_NOTA = false;
 const SALT = "fl·2026·nv";
-const VERSION = "2.7";
+const VERSION = "2.8";
 
 /* ======================= UTILIDADES ======================= */
 const $ = (s, el=document) => el.querySelector(s);
@@ -1377,7 +1378,11 @@ const MIXES=[
   {id:"tc1",kind:"tarea",c:[1],title:"Tarea: operaciones combinadas",em:"🧮",col:"#e6f7ff",desc:"De menos a más · 8 o 10 retos",ids:["comb1"],n:10},
   {id:"tp1",kind:"tarea",c:[1],title:"Tarea: problemas de 1º",em:"🧩",col:"#fff1c7",desc:"Problemas de fracciones de la vida real",ids:["prob1"],n:8},
   {id:"tp2",kind:"tarea",c:[2],title:"Tarea: problemas de 2º",em:"🧩",col:"#fff1c7",desc:"Problemas de 1º y de 2º",ids:["prob1","prob2"],n:10},
-  {id:"pf1",kind:"prueba",c:[1],title:"Prueba final de 1º",em:"🏁",col:"#fff1c7",desc:"Mezcla de todos los temas",ids:T1,n:12},
+  {id:"pm1",kind:"prueba",c:[1],title:"Prueba de todo 1",em:"🏁",col:"#fff1c7",desc:"De todo mezclado: 12 preguntas, todos los temas",ids:T1,n:12},
+  {id:"pm2",kind:"prueba",c:[1],title:"Prueba de todo 2",em:"🎯",col:"#ffe1d6",desc:"De todo mezclado: 12 preguntas, todos los temas",ids:T1,n:12},
+  {id:"pm3",kind:"prueba",c:[1],title:"Prueba de todo 3",em:"🚀",col:"#dff4ff",desc:"De todo mezclado: 12 preguntas, todos los temas",ids:T1,n:12},
+  {id:"pm4",kind:"prueba",c:[1],title:"Prueba de todo 4",em:"🏆",col:"#dcf8ea",desc:"De todo mezclado: 12 preguntas, todos los temas",ids:T1,n:12},
+  {id:"pm5",kind:"prueba",c:[1],title:"Prueba de todo 5",em:"⭐",col:"#f5e6ff",desc:"De todo mezclado: 12 preguntas, todos los temas",ids:T1,n:12},
   {id:"pf2",kind:"prueba",c:[2],title:"Prueba final de 2º",em:"🏁",col:"#fff1c7",desc:"Mezcla de todos los temas",ids:T2,n:12}
 ];
 MIXES.forEach(x=>x.gen=mixGen(x.ids,x.n));
