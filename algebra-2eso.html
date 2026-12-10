@@ -428,22 +428,17 @@ const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc5LXJXkq2FH1yXRjdei9
 /* Grupos de AlgeLab 2º: los dos con nivel alto (d:3) */
 const APP_CURSO = 2;
 const GRUPOS = [ {g:"2ºA", c:2, d:3}, {g:"2ºB", c:2, d:3} ];
-const PIN_PROFE = "MATES2627";
+/* Claves protegidas (generado al compilar): en este archivo no hay ninguna clave legible */
+const PIN_H = "1e8nhe7owzj";
+const CLAVES_H = {"2ºA":{"pbA":"k3gduwue8w","pb1":"1ityp0yjhr9","pb2":"1dru1qxb9ns","pbS":"clp3w72frz","pbE":"bechvu0c7r","pbP":"184fan9g8z9","palf":"pk5h7sec0l","esc1":"lr7t6wkp9","esc2":"7sl1di8hwo","esc3":"29o2owonbtd","esc4":"12e93rb0dja","esc5":"1iauiytvkk8","leng":"1n3zv0esawz","valor":"pvjbudh5g9","mono":"1pfqahxn051","opmono":"1xkwwgyh1sy","poli":"rri3kmw75g","prodpol":"1j7ljd4opx3","factor":"1kjpu96fpwi","ident":"mn5bt38rio","bal":"hhqazciqub","ecpar":"sa5mgl1mxd","ec2":"4ro6d9vprz","sis":"yd0b500ko0","probalg":"1dbqxk6vdxn"},"2ºB":{"pbA":"1dmn5qjtrbp","pb1":"13hgc2ss4uq","pb2":"ny4qj0v3cm","pbS":"157q1monjx9","pbE":"140q3jdjc8n","pbP":"15wtwx8urrz","palf":"20elgp2clza","esc1":"1r5tinwcqh2","esc2":"1pb8mmhrh4i","esc3":"82pw3d2e2f","esc4":"2099owzoa3c","esc5":"fx478xde0m","leng":"lsqqpo9kjs","valor":"1ohltkdpma9","mono":"zg4g0o8eh2","opmono":"u7bhccdlca","poli":"203s1l3s8gr","prodpol":"tc60h1f8e6","factor":"ladzh4cbiq","ident":"118ptzft094","bal":"1xdqkiw9yh8","ecpar":"19rkzz466qp","ec2":"25wip8eh62p","sis":"1gj1g1j08","probalg":"1st1iqlqucw"}};
+const CLAVES_X = "vP78FE+E2t2ljLqZJsdo19Fat41TFpO3pgjIirAliEKK+bUdT7TgXABVgzEOE1hQmIO/g3VyfhJEIpAAXxRpeBc1bRaqveMiX6RVpU+ee4zVtv2eXOuWCOyG4sezqiYubbdz4WD8PAxGfrVZzxMm7bpLSSDQwxG6cH8yJF+uK8IBFaqOBkMpKE4UfwbRItyXQRxGYosfvU2g3oZEu8hyw7F7QSiiZah13vsObQ6rSLkj/HFnYUcGFRVo8TOzKqc80ZSmGoZEkzh/xjjM10lEcwdY0egEvliL8eYE6WnV0y57epOxHUuV9wWZqQsLuTtA4xsB/7s9l94qAtDe7Y+Sgc5POXPaAZr79ULyG8wfDihxmBE7EPdoRFuNtTWvoKGxWkDgVhSWqd/aZFJAFd0W1QaKgK/fOWfrzUBjXErqBOZ/1PW/wUmF3pVSC8nUVkuAIiCZVxdeKyVG3wraQsYFZzSjQdn10ceUDlR6lNhPNxXbeF66ymg1jrqhr5HzDp6up2x/2SBlABl3OHw5wHBMGbSKJcSnFipJ947toVDtJtZik+cp+Ogt63zyjW4279dIGrLpic/ZxCXEnKZjVLfcIeV0sxeCqIe2ZQdqyJp8LtXeIX+JTgxBdL0s5xS3Nzs0Rs1hQba86wjaWypA+RI1VyeNS3DIszAhSil/xyLGIlB9moBG+RfUFF0mj99VTsgqTROW3v7DyF9JqxirB4GbOCIn/6wuJoCRCpCUVgkCme4uVk7HxREXXJyBLO4eu7IPpnL/wGpxAaNCR/C3xKuEs6I7TV63Fh64E8Pm4BywB2chVWZe3/w7ct02LxVqeCraiufTCFkM3mhXmCLwDI0v3spJZ1S8xcMMktisEiE72uk6vaLJuXa9N8E3QocmK4HaVvbvVZ2AEC0Z+pPYvDDp0yi8nTwPez+HcPPPOEAk9ra4g9fu2q+yvw31eqJFe6tdGLvTziffj42wbk2B+rLnBDIyP4e3nf4XE1SyUC0udA4jjT/bBhrSVmV2SA5N8jMATtrfDI/h0YYYNyqmpDyoMwrFRZHJW/OY7NsXgvoFWuI1hgaeeQuhkEhmz1uUd7X0fEuizU/q0etnAJUOuCsR2sj7/JatTdQxGHnJJIpiKM7agEIulALnCuBclBoH701tdZVikHGiTzZwMMBfpUmSBtL8Wu+qGnbdPgKjR4GH45rzhSPAvHXTjILvDoqYPrCp2rn6+YR+PAavZcip438kk6N0sd7TSD/p5OM=";
+let CLAVES = {};
+let PIN_PROFE = "";
 /* Claves de las pruebas: DISTINTAS para cada grupo (la de 2ºA no abre nada en 2ºB).
    Para cambiar una clave: cambiarla aquí y volver a subir la app. */
-const CLAVES = {
-  "2ºA":{pbA:"COMETA21", pb1:"BALANZA34", pb2:"PARABOLA47", pbS:"PUENTE58", pbE:"TRUENO62", pbP:"ACERTIJO73", palf:"GALAXIA90",
-     esc1:"PROBETA11", esc2:"PESAS22", esc3:"TORRE33", esc4:"TABLON44", esc5:"COHETE55",
-     leng:"ANTENA14", valor:"BRUJULA27", mono:"CASTILLO35", opmono:"DADO42", poli:"ESTRELLA58", prodpol:"FARO61",
-     factor:"GLOBO73", ident:"HELICE86", bal:"IGLU19", ecpar:"JIRAFA24", ec2:"KAYAK37", sis:"LIMON45", probalg:"MANGO52"},
-  "2ºB":{pbA:"VOLCAN15", pb1:"PALMERA28", pb2:"TORNADO39", pbS:"CANGURO41", pbE:"PINGUINO56", pbP:"LABERINTO67", palf:"METEORO80",
-     esc1:"MATRAZ17", esc2:"PLATILLO28", esc3:"ALMENA39", esc4:"CUERDA46", esc5:"NAVE58",
-     leng:"NARANJA13", valor:"OSO26", mono:"PERLA31", opmono:"QUESO48", poli:"RANA57", prodpol:"SIRENA64",
-     factor:"TUCAN79", ident:"UVA82", bal:"VELERO16", ecpar:"YATE23", ec2:"ZAFIRO38", sis:"BAMBU49", probalg:"CACTUS55"}
-};
 const PRUEBA_MUESTRA_NOTA = false;
 const SALT = "fl·2026·nv";
-const VERSION = "1.6";
+const VERSION = "1.9";
 const PREMIO_PTS = 50;   /* puntos de insignia para el premio (+1 en la nota del tema). Igual que la casilla de la pestaña «Insignias» de la hoja */
 
 /* ======================= UTILIDADES ======================= */
@@ -467,6 +462,20 @@ const feq=(x,y)=>x[0]*y[1]===y[0]*x[1];
 const isIrr=([n,d])=>gcd(n,d)===1;
 const pow=(b,e)=>Math.pow(b,e);
 function cyrb53(str, seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+/* Claves protegidas (ver protege.js): la app compara huellas y solo la profe, con su clave, descifra la lista */
+const nk_=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/\s+/g,"");
+function hk(s){let h=nk_(s);for(let i=0;i<3000;i++)h=cyrb53("alk|"+h+"|"+i).toString(36);return h;}
+function flujoK(pin,n){const out=[];let i=0;while(out.length<n){let v=cyrb53("ks|"+nk_(pin)+"|"+i++);for(let j=0;j<6&&out.length<n;j++){out.push(v%256);v=Math.floor(v/256);}}return out;}
+const PROTEGIDA=typeof PIN_H!=="undefined";
+function entraProfe(p){const n=nk_(p);if(!n)return false;
+  if(!PROTEGIDA)return n===nk_(PIN_PROFE);
+  if(hk(n)!==PIN_H)return false;
+  try{const b=atob(CLAVES_X),ks=flujoK(n,b.length),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^ks[i];
+    const o=JSON.parse(new TextDecoder().decode(u));Object.keys(o).forEach(g=>CLAVES[g]=o[g]);PIN_PROFE=n;return true;}catch(e){return false;}}
+function claveDe(grupo,k,escape){const n=nk_(k);if(!n)return null;
+  if(!PROTEGIDA){const c=CLAVES[grupo]||{};return Object.keys(c).find(i=>nk_(c[i])===n&&i.startsWith("esc")===!!escape)||null;}
+  const H=CLAVES_H[grupo]||{},h=hk(n),id=Object.keys(H).find(i=>H[i]===h&&i.startsWith("esc")===!!escape);
+  if(id)(CLAVES[grupo]=CLAVES[grupo]||{})[id]=n;return id||null;}
 const normName=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const notaTxt=n=>String(Math.round(n*10)/10).replace(".",",");
 /* Código = nota cifrada + control. La hoja de la profe lo descifra y detecta si han cambiado la nota. */
@@ -781,7 +790,7 @@ let RUN=null;
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function conSemilla(seed,fn){const old=Math.random;Math.random=mulberry(cyrb53(seed)%4294967296);try{return fn();}finally{Math.random=old;}}
 function genItems(m,lv){let items=[];for(let tries=0;tries<5&&!items.length;tries++){try{items=m.gen(lv);}catch(e){console.error(e);}}return items;}
-function pruebaFija(mid,grupo){const m=ALLM().find(x=>x.id===mid),clave=(CLAVES[grupo]||{})[mid]||"",esc=m.kind==="escape";
+function pruebaFija(mid,grupo){const m=ALLM().find(x=>x.id===mid),clave=nk_((CLAVES[grupo]||{})[mid]||""),esc=m.kind==="escape";
   return conSemilla((esc?"escape|":"prueba|")+grupo+"|"+mid+"|"+clave,()=>{const its=genItems(m,2);return esc?its:its.map(examItem);}).map((it,i)=>Object.assign(it,{num:i+1}));}
 function startMission(mid,kind="practica"){
   const m=ALLM().find(x=>x.id===mid),lv=nivel(),exam=kind==="prueba";
@@ -1629,7 +1638,7 @@ function showMap(){
   $$(".mis").forEach(b=>b.onclick=()=>tab==="escape"?escapeIntro(b.dataset.m):startMission(b.dataset.m,tab));
   if(tab==="prueba"){$("#app .card img.eco").style.cssText="height:90px;margin:0 auto 6px";const go=()=>abrirPrueba($("#key").value);
     $("#kok").onclick=go;$("#key").onkeydown=e=>{if(e.key==="Enter")go();};}
-  $("#tLab").onclick=showLab;$("#tTeo").onclick=showTeoria;$("#tProg").onclick=showProgress;$("#tIns").onclick=$("#pIns").onclick=showInsignias;$("#tOut").onclick=showLogin;$("#tProfe").onclick=showProfe;
+  $("#tLab").onclick=showLab;$("#tTeo").onclick=showTeoria;$("#tProg").onclick=showProgress;$("#tIns").onclick=$("#pIns").onclick=()=>showInsignias();$("#tOut").onclick=showLogin;$("#tProfe").onclick=showProfe;
 }
 
 /* ---------- resultado ---------- */
@@ -1694,7 +1703,7 @@ function showExamKey(){
   $("#ok").onclick=go;$("#key").onkeydown=e=>{if(e.key==="Enter")go();};$("#key").focus();
 }
 /* La clave abre SOLO su prueba */
-function pruebaDeClave(k,escape){const c=CLAVES[DB.user&&DB.user.grupo]||{},n=normKey(k);if(!n)return null;const id=Object.keys(c).find(i=>normKey(c[i])===n&&i.startsWith("esc")===!!escape);return id?ALLM().find(m=>m.id===id):null;}
+function pruebaDeClave(k,escape){const id=claveDe(DB.user&&DB.user.grupo,k,escape);return id?ALLM().find(m=>m.id===id):null;}
 function abrirPrueba(k){const m=pruebaDeClave(k),inp=$("#key");
   if(!m){toast("Clave incorrecta");if(inp)inp.value="";return;}
   const e=(DB.pruebas||{})[m.id];
@@ -1739,7 +1748,7 @@ function solucionHTML(it){
   if(it.type==="pasos")return it.steps.map(s=>{const v=s.chk.map(c=>c[0]==="p"?PT(c[2]):c[3]?Object.keys(c[3]).map(k=>PT(c[3][k])).join(" ; "):"").join(" ; ");
     return (it.steps.length>1||s.lab?`<span class="muted">${s.lab||""}</span> `:"")+`<b>${esc(v)}</b>`;}).join("<br>");
   return "";}
-function verPrueba(id){
+function verPrueba(id){if(!PROFE_OK)return showProfe();
   const m=ALLM().find(x=>x.id===id),items=pruebaFija(id,PG),clave=(CLAVES[PG]||{})[id];
   const enun=items.map(it=>`<div class="pv-it"><div class="pv-n">${it.num}</div><div class="pv-b"><div class="pv-q">${it.q}</div>${it.pre||""}
     ${it.type==="pasos"?it.steps.map(s=>`<div class="pv-st">${s.lab?`<div class="lab">${s.lab}</div>`:""}${s.ex}</div>`).join(""):""}
@@ -1819,7 +1828,7 @@ function showProfe(){
   $("#app").innerHTML=`
   <div class="rbar"><button class="x" id="back">←</button><div class="t">👩‍🏫 Zona profe</div></div>
   <div class="card pop center"><h3>Clave de profe</h3><div class="field" style="max-width:240px;margin:12px auto"><input id="pin" type="password" autocomplete="off" autocapitalize="characters" maxlength="16" style="text-align:center;letter-spacing:4px"></div><button class="btn" id="ok">Entrar</button></div>`;
-  $("#back").onclick=showMap;const go=()=>{if(normKey($("#pin").value)===normKey(PIN_PROFE))showProfeIn();else{toast("Clave incorrecta");$("#pin").value="";}};
+  $("#back").onclick=showMap;const go=()=>{if(entraProfe($("#pin").value)){PROFE_OK=true;showProfeIn();}else{toast("Clave incorrecta");$("#pin").value="";}};
   $("#ok").onclick=go;$("#pin").onkeydown=e=>{if(e.key==="Enter")go();};$("#pin").focus();
 }
 /* Claves de las pruebas y casillas «hecha» por grupo (se guardan en ESTE dispositivo, aparte de los datos del alumno) */
@@ -1839,21 +1848,23 @@ function tablaClaves(){
 }
 const COLS=["Fecha","Nombre","Grupo","Misión","Nota","Aciertos","Errores frecuentes","Minutos","Intento","Código","Enviado"];
 const rowOf=h=>[new Date(h.fecha).toLocaleString("es-ES"),h.nombre,h.grupo,h.mision,notaTxt(h.nota),h.aciertos,h.errores,h.min,h.intento,h.code,h.sent?"Sí":"No"];
+let PROFE_OK=false;   /* solo true tras escribir la clave de profe; se pierde al salir de la Zona profe */
 function showProfeIn(){
+  if(!PROFE_OK)return showProfe();
   $("#app").innerHTML=`
   <div class="rbar"><button class="x" id="back">←</button><div class="t">👩‍🏫 Zona profe</div></div>
   <div class="card pop">
     <p><b>Envío al formulario:</b> ${FORM_URL?"✅ activado":"⚠️ sin configurar (falta pegar el enlace del formulario en la app)"}</p>
-    <div class="actions" style="justify-content:flex-start"><button class="btn sm gold" id="allKeys">🔑 Todas las claves (PDF)</button><button class="btn sm" id="demoIns">🏅 Ver las insignias como un alumno (ejemplo)</button></div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn sm gold" id="allKeys">🔑 Todas las claves (PDF)</button></div>
     ${tablaClaves()}
     ${Object.keys(DB.pruebas||{}).length?`<div class="errs"><b>Pruebas y escape rooms hechos en este iPad</b> (pulsa para permitir repetirla):<div class="actions" style="justify-content:flex-start">${Object.entries(DB.pruebas).map(([k,v])=>{const m=ALLM().find(x=>x.id===k);return `<button class="btn sm ghost" data-un="${k}">${m?m.em+" "+m.title:k} · ${v.estado}</button>`;}).join("")}</div></div>`:""}
     <details style="margin-top:14px"><summary><b>Resultados hechos en este iPad</b> <span class="muted">(útil en el iPad de un alumno: lo oficial está en tu hoja)</span></summary><div style="overflow-x:auto;margin-top:8px"><table class="t"><tr>${COLS.map(c=>`<th>${c}</th>`).join("")}</tr>
     ${DB.hist.slice().reverse().map(h=>`<tr>${rowOf(h).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${COLS.length}" class="muted">Sin resultados en este dispositivo.</td></tr>`}</table></div></details>
   </div>`;
-  $("#back").onclick=showMap;
+  $("#back").onclick=()=>{PROFE_OK=false;showMap();};
   $$("[data-pg]").forEach(b=>b.onclick=()=>{PG=b.dataset.pg;showProfeIn();});
   $$("[data-ver]").forEach(b=>b.onclick=()=>verPrueba(b.dataset.ver));
-  $("#demoIns").onclick=()=>showInsignias(true);$("#allKeys").onclick=verClaves;
+$("#allKeys").onclick=verClaves;
   $$("[data-mk]").forEach(b=>b.onchange=()=>{const M=marcas(),k=b.dataset.mk;if(b.checked)M[k]=new Date().toLocaleDateString("es-ES");else M[k]=null;guardaMarcas(M);showProfeIn();});
   $$("[data-un]").forEach(b=>b.onclick=()=>{delete DB.pruebas[b.dataset.un];save();toast("Ya puede repetirla");showProfeIn();});
 }
@@ -1927,8 +1938,8 @@ function insigniaAviso(antes){const {tot}=insignias(),d=tot-antes;if(d<=0)return
   const c=$("#app .card.res");if(!c)return;
   const h=`<div class="insav">🏅 <b>¡Insignia conseguida! +${d} ${d===1?"punto":"puntos"}</b><br>Llevas ${tot} de ${PREMIO_PTS}${tot>=PREMIO_PTS?": ¡premio conseguido! 🎉":""}. Recuerda enviar el resultado a tu profe.</div>`;
   const a=c.querySelector(".actions");if(a)a.insertAdjacentHTML("beforebegin",h);else c.insertAdjacentHTML("beforeend",h);}
-function showInsignias(demo){
-  const {L,tot}=demo?insigniasDemo():insignias(),pc=Math.min(100,Math.round(tot/PREMIO_PTS*100));
+function showInsignias(){
+  const {L,tot}=insignias(),pc=Math.min(100,Math.round(tot/PREMIO_PTS*100));
   const grp=(t,lab)=>{const l=L.filter(b=>b.tipo===t);return `<h3 class="insh">${lab}</h3>`+(l.length?`<div class="insg">${l.map(b=>`<div class="ins"><span class="ie">${b.ic}</span><b>${esc(b.title)}</b><small>+${b.pts} ${b.pts===1?"punto":"puntos"}</small></div>`).join("")}</div>`:`<p class="muted">Todavía ninguna.</p>`);};
   $("#app").innerHTML=`
   <div class="rbar"><button class="x" id="back">←</button><div class="t">🏅 Mis insignias</div></div>
@@ -1938,21 +1949,14 @@ function showInsignias(demo){
     ${grp("prueba","📝 Pruebas")}${grp("escape","🔐 Escape rooms")}${grp("tarea","🏠 Tareas")}
     <div class="errs" style="margin-top:16px"><b>Cómo se consiguen</b><br>🏠 Tarea con 8 o más: <b>1 punto</b> (cuenta tu mejor nota).<br>📝 Prueba con 7 o más: <b>2 puntos</b>. Con 9 o más: <b>4 puntos</b>.<br>🔐 Escape room: 🥉 <b>1</b> · 🥈 <b>2</b> · 🥇 <b>3 puntos</b>.<br>Solo valen los resultados que <b>envías</b> a tu profe, que es quien lleva la cuenta oficial.</div>
   </div>`;
-  $("#back").onclick=demo?showProfeIn:showMap;
-  if(demo)$("#app .card").insertAdjacentHTML("afterbegin",`<div class="insav">👩‍🏫 <b>Ejemplo</b> de lo que ve un alumno a mitad del tema. No son datos reales.</div>`);
+  $("#back").onclick=showMap;
 }
-function insigniasDemo(){const b=(tipo,ic,title,pts)=>({tipo,ic,title,pts});
-  const L=[b("prueba","🏆","Prueba: álgebra sin ecuaciones",4),b("prueba","🎖️","Prueba: ecuaciones de 1er grado",2),b("prueba","🏆","Factor común",4),b("prueba","🎖️","Identidades notables",2),
-    b("escape","🥇","Escape: el laboratorio del Dr. Álgebra",3),b("escape","🥈","Escape: la cámara de la balanza",2),
-    b("tarea","📗","Tarea: álgebra sin ecuaciones",1),b("tarea","📗","Tarea: ecuaciones de 1er grado",1),b("tarea","📗","Tarea: todo mezclado",1)];
-  return {L,tot:L.reduce((s,x)=>s+x.pts,0)};}
-function verClaves(){
+function verClaves(){if(!PROFE_OK)return showProfe();
   const gs=GRUPOS.map(g=>g.g),sec=(tit,list)=>`<h3 class="kh">${tit}</h3><table class="t ktab"><tr><th>Actividad</th>${gs.map(g=>`<th>${esc(g)}</th>`).join("")}</tr>${list.map(m=>`<tr><td>${m.em} ${m.title}</td>${gs.map(g=>`<td><span class="code">${(CLAVES[g]||{})[m.id]||"—"}</span></td>`).join("")}</tr>`).join("")}</table>`;
   const c0=CLAVES[gs[0]]||{};
   $("#app").innerHTML=`<div class="rbar noprint"><button class="x" id="back">←</button><div class="t">🔑 Todas las claves</div></div>
   <div class="card pop pv"><div class="noprint actions" style="justify-content:flex-start;margin-top:0"><button class="btn sm gold" id="imp">🖨️ Imprimir o guardar en PDF</button></div>
   <h2>🔑 ${APPNAME} ${APP_CURSO}º ESO · Claves</h2>
-  <p class="kpin">Clave de la Zona profe: <span class="code">${PIN_PROFE}</span> &nbsp;<small>(no la dejes a la vista de los alumnos)</small></p>
   <p class="muted">La clave de un grupo solo abre la prueba o el escape room en ese grupo. Para cambiar una prueba, se cambia su clave en la app. Versión ${VERSION}.</p>
   ${sec("📝 Pruebas por bloque",MIXES.filter(m=>m.kind==="prueba"))}${sec("📝 Pruebas por apartado",MISSIONS.filter(m=>c0[m.id]))}${sec("🔐 Escape rooms",mixesFor("escape"))}</div>`;
   $("#back").onclick=showProfeIn;$("#imp").onclick=()=>window.print();
