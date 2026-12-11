@@ -438,8 +438,8 @@ let PIN_PROFE = "";
    Para cambiar una clave: cambiarla aquí y volver a subir la app. */
 const PRUEBA_MUESTRA_NOTA = false;
 const SALT = "fl·2026·nv";
-const VERSION = "1.9";
-const PREMIO_PTS = 50;   /* puntos de insignia para el premio (+1 en la nota del tema). Igual que la casilla de la pestaña «Insignias» de la hoja */
+const VERSION = "1.11";
+const PREMIO_PTS = 60;   /* puntos de insignia para el premio (+1 en la nota del tema). Igual que la casilla de la pestaña «Insignias» de la hoja */
 
 /* ======================= UTILIDADES ======================= */
 const $ = (s, el=document) => el.querySelector(s);
@@ -1919,7 +1919,7 @@ load();
 if(DB.user)showMap();else showLogin();
 
 /* ======================= INSIGNIAS ======================= */
-/* Tarea con 8 o más: 1 punto (mejor nota). Prueba con 7 o más: 2; con 9 o más: 4 (primer intento).
+/* Tarea con 8 o más: 1 punto (mejor nota). Prueba con 8 o más: 2; con 9 o más: 4 (primer intento).
    Escape: 🥉 1, 🥈 2, 🥇 3 (primer intento). Lo oficial es la pestaña «Insignias» de la hoja. */
 function insignias(){
   const me=DB.user?normName(DB.user.nombre):"",B={};
@@ -1927,7 +1927,7 @@ function insignias(){
     const tipo=m.startsWith("ESCAPE · ")?"escape":m.startsWith("PRUEBA · ")?"prueba":m.startsWith("TAREA · ")?"tarea":null;if(!tipo||isNaN(n))return;
     let pts=0,ic="";
     if(tipo==="tarea"){pts=n>=8?1:0;ic="📗";}
-    else if(tipo==="prueba"){pts=n>=9?4:n>=7?2:0;ic=n>=9?"🏆":"🎖️";}
+    else if(tipo==="prueba"){pts=n>=9?4:n>=8?2:0;ic=n>=9?"🏆":"🎖️";}
     else{pts=n>=9.5?3:n>=8?2:1;ic=n>=9.5?"🥇":n>=8?"🥈":"🥉";}
     const k=tipo+"|"+h.mid,prev=B[k];
     if(!prev||(tipo==="tarea"&&pts>prev.pts))B[k]={tipo,pts,ic,nota:n,title:m.replace(/^(TAREA|PRUEBA|ESCAPE) · /,"")};});
@@ -1947,7 +1947,7 @@ function showInsignias(){
     <div class="center"><div class="bigpts">${tot} <small>de ${PREMIO_PTS} puntos</small></div><div class="insbar"><i style="width:${pc}%"></i></div>
     <p style="font-weight:800">${tot>=PREMIO_PTS?"🎉 ¡Has conseguido el premio: +1 punto en la nota de este tema en la evaluación!":`Te faltan <b>${PREMIO_PTS-tot}</b> puntos para el premio: <b>+1 punto en la nota de este tema</b> en la evaluación.`}</p></div>
     ${grp("prueba","📝 Pruebas")}${grp("escape","🔐 Escape rooms")}${grp("tarea","🏠 Tareas")}
-    <div class="errs" style="margin-top:16px"><b>Cómo se consiguen</b><br>🏠 Tarea con 8 o más: <b>1 punto</b> (cuenta tu mejor nota).<br>📝 Prueba con 7 o más: <b>2 puntos</b>. Con 9 o más: <b>4 puntos</b>.<br>🔐 Escape room: 🥉 <b>1</b> · 🥈 <b>2</b> · 🥇 <b>3 puntos</b>.<br>Solo valen los resultados que <b>envías</b> a tu profe, que es quien lleva la cuenta oficial.</div>
+    <div class="errs" style="margin-top:16px"><b>Cómo se consiguen</b><br>🏠 Tarea con 8 o más: <b>1 punto</b> (cuenta tu mejor nota).<br>📝 Prueba con 8 o más: <b>2 puntos</b>. Con 9 o más: <b>4 puntos</b>.<br>🔐 Escape room: 🥉 <b>1</b> · 🥈 <b>2</b> · 🥇 <b>3 puntos</b>.<br>Solo valen los resultados que <b>envías</b> a tu profe, que es quien lleva la cuenta oficial.</div>
   </div>`;
   $("#back").onclick=showMap;
 }
