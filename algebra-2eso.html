@@ -413,6 +413,13 @@ table.col tr:last-child td,table.col tr:last-child th{border-bottom:3px solid #1
 .kh{margin:16px 0 6px}.ktab{width:100%}.ktab td,.ktab th{padding:6px 10px}.kpin{font-weight:800;font-size:1.1rem}
 @media print{.ktab{font-size:11pt}.kh{break-after:avoid}.ktab tr{break-inside:avoid}.code{border:1px solid #999}}
 
+/* Eco graduado: luminoso y llamativo cuando se completan las estrellas */
+.eco.grad{animation:gradGlow 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #ffe57a) drop-shadow(0 0 22px #ffb300)}
+@keyframes gradGlow{from{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 8px #fff6b0) drop-shadow(0 0 18px #ffb300)}to{transform:scale(1.12) rotate(3deg);filter:drop-shadow(0 0 16px #fff6b0) drop-shadow(0 0 34px #ff8a00)}}
+.gradban{margin:10px 0 4px;padding:12px 18px;border-radius:18px;font-weight:900;font-size:1.1rem;text-align:center;color:#5a3b00;background:linear-gradient(90deg,#fff3a8,#ffd54a,#fff3a8);background-size:200% 100%;animation:gradShine 2.5s linear infinite;box-shadow:0 0 18px rgba(255,200,0,.7)}
+@keyframes gradShine{from{background-position:0 0}to{background-position:200% 0}}
+.top .eco.grad{height:96px;width:auto;margin:-10px 0}
+
 </style>
 </head>
 <body>
@@ -438,8 +445,8 @@ let PIN_PROFE = "";
    Para cambiar una clave: cambiarla aquí y volver a subir la app. */
 const PRUEBA_MUESTRA_NOTA = false;
 const SALT = "fl·2026·nv";
-const VERSION = "1.11";
-const PREMIO_PTS = 60;   /* puntos de insignia para el premio (+1 en la nota del tema). Igual que la casilla de la pestaña «Insignias» de la hoja */
+const VERSION = "1.15";
+const PREMIO_PTS = 70;   /* puntos de insignia para el premio (+1 en la nota del tema). Igual que la casilla de la pestaña «Insignias» de la hoja */
 
 /* ======================= UTILIDADES ======================= */
 const $ = (s, el=document) => el.querySelector(s);
@@ -1532,6 +1539,14 @@ const SECS={1:"🧱 Expresiones y polinomios",2:"⚖️ Ecuaciones y sistemas"};
 
 /* ======================= MEZCLAS: práctica, tareas y pruebas por bloques ======================= */
 function mixGen(ids,N,filtro){return lv=>{
+  if(ids.length===1){   /* tarea de un apartado: variedad (como mucho 2 ejercicios del mismo tipo) y orden al azar */
+    const m=MISSIONS.find(x=>x.id===ids[0]);let its=[];for(let t=0;t<5;t++){try{its=its.concat(m.gen(lv));}catch(e){console.error(e);}}
+    if(filtro)its=its.filter(filtro);
+    const tipo=it=>it.label?it.label+"|"+it.type:it.type+"|"+String(it.q).replace(/<[^>]+>/g,"").replace(/[^A-Za-zÁÉÍÓÚáéíóúñÑ ]/g,"").replace(/\b[xy]\b/g,"").trim().split(/\s+/).slice(0,4).join(" ");
+    const cnt={},out=[],vistos=new Set();
+    for(const it of R.shuffle(its)){const k=tipo(it),q=it.q+(it.pre||"");if(out.length>=N||vistos.has(q)||(cnt[k]||0)>=2)continue;cnt[k]=(cnt[k]||0)+1;vistos.add(q);out.push(it);}
+    for(const it of R.shuffle(its)){if(out.length>=N)break;const q=it.q+(it.pre||"");if(!vistos.has(q)){vistos.add(q);out.push(it);}}
+    return R.shuffle(out).map(it=>Object.assign(it,{src:m.em+" "+m.title}));}
   const veces=ids.length<3?3:1;
   const pools=R.shuffle(ids).map(id=>{const m=MISSIONS.find(x=>x.id===id);let its=[];for(let t=0;t<veces+3&&its.length<(veces>1?N:1);t++){try{its=its.concat(m.gen(lv));}catch(e){console.error(e);}}
     if(filtro)its=its.filter(filtro);return R.shuffle(its.map(it=>Object.assign(it,{src:m.em+" "+m.title})));});
@@ -1550,6 +1565,7 @@ const BLOQUES=[
 const MIXES=[{id:"mixa",kind:"practica",c:[2],title:"Mezcla rápida de álgebra",em:"🔀",col:"#ffe1d6",desc:"10 retos al azar de todos los apartados",ids:TT,n:10}]
   .concat(BLOQUES.map(([k,t,em,col,desc,ids,n])=>({id:"ta"+k,kind:"tarea",c:[2],title:"Tarea: "+t,em,col,desc,ids,n})))
   .concat([{id:"taM",kind:"tarea",c:[2],title:"Tarea: todo mezclado",em:"🌈",col:"#ffe3e3",desc:"Un poco de cada apartado",ids:TT,n:12}])
+  .concat(MISSIONS.map(m=>({id:"t_"+m.id,kind:"tarea",apartado:true,c:[2],title:"Tarea: "+m.title,em:m.em,col:m.col,desc:m.desc,ids:[m.id],n:8})))
   .concat(BLOQUES.map(([k,t,em,col,desc,ids,n])=>({id:"pb"+k,kind:"prueba",bloque:true,c:[2],title:"Prueba: "+t,em,col,desc,ids,n})))
   .concat([{id:"palf",kind:"prueba",bloque:true,c:[2],title:"Prueba final: todo mezclado",em:"🏁",col:"#fff1c7",desc:"Mezcla de todos los apartados",ids:TT,n:12}]);
 MIXES.forEach(x=>x.gen=mixGen(x.ids,x.n));
@@ -1611,7 +1627,8 @@ function showMap(){
     body=`<div class="missions">${mixesFor("practica").map((m,i)=>misCard(m,i,true)).join("")}</div>`;
     [1,2].forEach(k=>{const l=ms.filter(m=>m.sec===k);body+=`<div class="secTitle">${SECS[k]}</div><div class="missions">${l.map(m=>misCard(m,ms.indexOf(m))).join("")}</div>`;});}
   else if(tab==="tarea"){const TA=DB.tareas||{};
-    body=`<div class="missions">${mixesFor("tarea").map((m,i)=>{const t=TA[m.id]||{};return `<button class="mis" data-m="${m.id}" style="animation-delay:${i*40}ms"><div class="em" style="background:${m.col}">${m.em}</div><h3>${m.title}</h3><p>${m.desc} · ${m.n} retos</p><span class="muted" style="font-weight:800;font-size:.92rem">${t.att?`Hecha ${t.att} ${t.att===1?"vez":"veces"} · mejor nota ${notaTxt(t.best)}${t.sent?" · 📨 enviada":" · ⚠️ sin enviar"}`:"📨 Se envía a la profe"}</span></button>`;}).join("")}</div>`;}
+    const tcard=(m,i)=>{const t=TA[m.id]||{};return `<button class="mis" data-m="${m.id}" style="animation-delay:${i*40}ms"><div class="em" style="background:${m.col}">${m.em}</div><h3>${m.title}</h3><p>${m.desc} · ${m.n} retos</p><span class="muted" style="font-weight:800;font-size:.92rem">${t.att?`Hecha ${t.att} ${t.att===1?"vez":"veces"} · mejor nota ${notaTxt(t.best)}${t.sent?" · 📨 enviada":" · ⚠️ sin enviar"}`:"📨 Se envía a la profe"}</span></button>`;};
+    const tl=mixesFor("tarea");body=[1,2].map(k=>`<div class="secTitle">${SECS[k]} · tareas por apartado</div><div class="missions">${tl.filter(m=>m.apartado&&MISSIONS.find(x=>"t_"+x.id===m.id).sec===k).map(tcard).join("")}</div>`).join("")+`<div class="secTitle">📦 Tareas por bloque</div><div class="missions">${tl.filter(m=>!m.apartado).map(tcard).join("")}</div>`;}
   else if(tab==="escape"){const E=DB.escapes||{},med=Object.values(E).map(e=>e.medal);
     body=`<div class="premios">🏆 Mis medallas: ${med.length?["🥇","🥈","🥉"].map(m=>med.filter(x=>x===m).length?`${m} × ${med.filter(x=>x===m).length}`:"").filter(Boolean).join("   "):"todavía ninguna. ¡A por ellas!"}</div>
     <div class="missions">${mixesFor("escape").map((m,i)=>{const e=E[m.id];return `<button class="mis esc" data-m="${m.id}" style="animation-delay:${i*40}ms"><div class="em" style="background:${m.col}">${m.em}</div><h3>${m.title.replace("Escape: ","")}</h3><p>${m.desc}</p><span class="muted" style="font-weight:800;font-size:.95rem">${e?`${e.medal} tiempo ${mmss(e.t)}`:"🔑 Con clave"}</span></button>`;}).join("")}</div>`;}
@@ -1619,7 +1636,8 @@ function showMap(){
     <div class="field" style="max-width:300px;margin:12px auto"><input id="key" autocomplete="off" autocapitalize="characters" style="text-align:center;letter-spacing:4px;text-transform:uppercase"></div>
     <button class="btn" id="kok">Entrar</button></div>`;
   $("#app").innerHTML=`
-  <div class="top">${eco(tot>=ms.length*3?"graduado":"saluda")}<div class="who"><b>¡Hola, ${esc(DB.user.nombre.split(" ")[0])}!</b><span>${esc(DB.user.grupo)}</span></div><span class="pill">⭐ ${tot} / ${ms.length*3}</span><button class="pill pins" id="pIns">🏅 ${insignias().tot} / ${PREMIO_PTS}</button></div>
+  <div class="top">${tot>=ms.length*3?eco("graduado","grad"):eco("saluda")}<div class="who"><b>¡Hola, ${esc(DB.user.nombre.split(" ")[0])}!</b><span>${esc(DB.user.grupo)}</span></div><span class="pill">⭐ ${tot} / ${ms.length*3}</span><button class="pill pins" id="pIns">🏅 ${insignias().tot} / ${PREMIO_PTS}</button></div>
+  ${tot>=ms.length*3?`<div class="gradban">🎓 ¡Practicar completado! Tienes las ${ms.length*3} estrellas ⭐ ¡Eres un crack del álgebra!</div>`:""}
   <div class="secTitle act">⭐ Actividades</div>
   <div class="tabs">${Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="t-${k} ${k===tab?"on":""}"><span class="ti">${v[0]}</span><span class="tt"><b>${v[1]}</b><small>${v[3]}</small></span>${k===tab?eco("saluda","tabeco"):""}</button>`).join("")}</div>
   <div class="actzone k-${tab}"><div class="tabhelp">${TABS[tab][2]}</div>
